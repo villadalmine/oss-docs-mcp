@@ -1,0 +1,21 @@
+# SGLang — high-performance LLM serving engine (+ model cookbook)
+id: sglang
+name: SGLang
+description: Fast serving framework for LLMs and multimodal models (RadixAttention, speculative decoding, PD disaggregation, router).
+homepage: https://docs.sglang.io/
+license: Apache-2.0
+categories: [ai-serving, inference-engine]
+strategy: git
+git:
+  repo: https://github.com/sgl-project/sglang
+  ref: main
+  docs_dirs: [docs/docs, docs/cookbook]   # Mintlify site lives in docs/
+versions:
+  mode: git_tags          # docs/ is part of each v0.5.x release tag
+  keep: 2
+  include_current: true   # main moves fast; index it as "next"
+  current_label: next
+url:
+  docs_base: https://docs.sglang.io/
+  style: mintlify
+  content_root: docs      # docs/docs/x.mdx → /docs/x, docs/cookbook/y.mdx → /cookbook/y

@@ -88,6 +88,44 @@ def versions(project: str) -> None:
 
 
 @app.command()
+def probe(
+    target: str = typer.Argument(..., help="Docs URL (https://docs.x.io) or GitHub repo URL"),
+    write: bool = typer.Option(False, help="Save the best git draft as sources/<id>.yaml (never overwrites)"),
+) -> None:
+    """Find the best way to ingest a docs site and draft its source manifest."""
+    from oss_docs_mcp import config
+    from oss_docs_mcp.probe import probe as run_probe, render_yaml
+
+    rep = run_probe(target)
+    con.print(f"[bold]target[/bold] {rep.target}")
+    if rep.site:
+        con.print(f"site: llms-full.txt={'yes' if rep.llms_full else 'no'} llms.txt={'yes' if rep.llms_txt else 'no'} "
+                  f"sitemap={'yes' if rep.sitemap else 'no'}")
+    con.print("candidate repos: " + (", ".join(f"{r} (w={w})" for r, w in rep.repos) or "none found"))
+    for repo, notes in rep.findings.items():
+        for n in notes:
+            con.print(f"  [dim]{repo}[/dim] {n}")
+    t = Table("score", "strategy", "why")
+    for s in rep.strategies:
+        t.add_row(str(s.score), s.name, s.reason)
+    con.print(t)
+    best = next((s for s in rep.strategies if s.spec), None)
+    if not best:
+        con.print("[yellow]No git source found: llms.txt / crawl strategies are planned (ROADMAP H3/H4).[/yellow]")
+        return
+    text = f"# drafted by `oss-docs probe {target}` — review docs_base, categories and keep\n" + render_yaml(best.spec)
+    con.print(f"\n[bold]draft (best: {best.name})[/bold]")
+    print(text)
+    if write:
+        path = config.sources_dir() / f"{best.spec['id']}.yaml"
+        if path.exists():
+            con.print(f"[yellow]{path} exists, not overwritten[/yellow]")
+        else:
+            path.write_text(text)
+            con.print(f"[green]wrote {path}[/green] → review it, then `oss-docs sync {best.spec['id']}`")
+
+
+@app.command()
 def stats() -> None:
     con.print(Store().stats())
 

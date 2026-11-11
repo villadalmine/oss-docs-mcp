@@ -14,7 +14,7 @@
 | Cost & load on the site | one sparse clone | one request | many requests |
 | Legal / etiquette | license in repo | intended for LLMs | robots.txt, ToS |
 
-## Ranking used by `probe` (H3)
+## Ranking used by `oss-docs probe`
 
 1. **git + versioned framework** (Docusaurus `versions.json`, tags in the docs repo)
 2. **git + rolling branch** (Hugo / MkDocs sites without versions)
@@ -22,16 +22,23 @@
 4. **llms.txt** (index of `.md` links) → fetch each
 5. **crawl4ai** over the sitemap (respect robots.txt)
 
+A git candidate covering < 40% of the docs of the best candidate loses 25 points (it is
+usually a sub-project's `docs/` folder, e.g. `kubeflow/spark-operator` vs `kubeflow/website`).
+
+`probe` picks the right mode for all six projects below (2026-11-11). Lesson from building it:
+the repo linked from the site's homepage is often the *code* repo (llm-d, agentgateway), not
+the *docs* repo, so it also checks `<org>/website`, `<org>/<org>.github.io`, `<org>/docs`, ….
+
 ## Projects of interest (checked 2026-11-11)
 
 | Project | Source | Framework | Versions | Mode |
 |---|---|---|---|---|
 | KServe | `kserve/website` | Docusaurus | versions.json (0.16–0.21) | `docusaurus` ✅ |
 | llm-d | `llm-d/llm-d.github.io` | Docusaurus | versions.json (0.7–1.0) | `docusaurus` ✅ |
-| SGLang | `sgl-project/sglang` `docs/` | Mintlify (+ llms.txt) | tags v0.5.x | `git_tags` (H3) |
-| agentgateway | `agentgateway/website` | Hugo (+ llms.txt) | tags v1.6–v2.2 | `git_tags` (H3) |
-| Agent Router (ex Envoy AI Gateway) | `theagentrouter/agent-router` `site/` | site in repo (+ llms.txt) | repo tags | `git_tags` (H3) |
-| Kubeflow | `kubeflow/website` | Hugo | none (branch `master`) | `branch` (H3) |
+| SGLang | `sgl-project/sglang` `docs/` | Mintlify (+ llms.txt) | tags v0.5.x | `git_tags` ✅ |
+| agentgateway | `agentgateway/website` | Hugo single-source (`reuse` + conditionals) | dirs `latest`(1.7.x), `1.6.x`, `main` | `version_dirs` + `hugo:` ✅ |
+| Agent Router (ex Envoy AI Gateway) | `theagentrouter/agent-router` `site/` | Docusaurus in subdir (+ llms.txt) | `site/versions.json` (0.1–1.2) | `docusaurus` + `docusaurus_root` ✅ |
+| Kubeflow | `kubeflow/website` (CC-BY-4.0) | Hugo | none (branch `master`) | `branch` ✅ |
 
 ## Evaluation of the "10 scraping repos" list
 

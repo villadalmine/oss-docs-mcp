@@ -1,0 +1,34 @@
+# agentgateway — proxy/data plane for LLM, MCP and A2A traffic (Linux Foundation)
+id: agentgateway
+name: agentgateway
+description: Agentic proxy for LLM, MCP and A2A traffic; Kubernetes (Gateway API) and standalone deployment modes.
+homepage: https://agentgateway.dev/
+license: Apache-2.0
+categories: [ai-gateway, mcp, kubernetes, gateway-api]
+strategy: git
+git:
+  repo: https://github.com/agentgateway/website
+  ref: main
+  exclude: [not-in-version.md]   # placeholder page
+versions:
+  mode: version_dirs      # content/docs/<section>/{latest,main,1.6.x,...}
+  roots:
+    - content/docs/kubernetes/{dir}
+    - content/docs/standalone/{dir}
+  latest_dir: latest      # label resolved from hugo.yaml / _index.md title (e.g. 1.7.x)
+  exclude_dirs: [2.2.x]   # legacy pre-1.0 line, hidden from search on the site
+  keep: 2                 # latest + newest frozen release
+  include_current: true
+  current_dir: main       # unreleased (1.8.x)
+  current_label: main
+url:
+  docs_base: https://agentgateway.dev/docs/
+  style: hugo
+  content_root: content/docs   # URL keeps section + version: /docs/kubernetes/latest/...
+hugo:
+  # Pages are thin wrappers around a shared single-source tree, filtered per version/section.
+  include_shortcodes: [reuse]
+  include_dirs: [assets]
+  conditionals:
+    version: version              # {{< version include-if/exclude-if="1.6.x,..." >}}
+    conditional-text: section     # {{< conditional-text include-if="kubernetes" >}}

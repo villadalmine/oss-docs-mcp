@@ -6,6 +6,7 @@ infra docs and must reach the LLM byte-for-byte.
 
 from __future__ import annotations
 
+import html
 import re
 from dataclasses import dataclass
 
@@ -34,13 +35,15 @@ _PROSE_RULES: list[tuple[re.Pattern[str], str]] = [
     ),
     # Hugo / JSX tabs keep their label
     (re.compile(r"\{\{[<%]\s*tab\s+(?:name=)?[\"']([^\"']+)[\"'][^}]*[%>]\}\}"), r"**\1**"),
-    (re.compile(r"<(?:TabItem|Tab)\b[^>]*?\blabel=[\"']([^\"']+)[\"'][^>]*>"), r"**\1**"),
+    (re.compile(r"<(?:TabItem|Tab|Step|Accordion|Card|Update)\b[^>]*?\b(?:label|title)=[\"']([^\"']+)[\"'][^>]*>"), r"**\1**"),
+    (re.compile(r"<(Note|Tip|Warning|Info|Check|Danger)>"), lambda m: f"> **{m[1]}:** "),
     (re.compile(r"\{\{[<%].*?[%>]\}\}", re.S), ""),
     # remaining HTML/JSX tags (text content is kept)
     (re.compile(r"</?[A-Za-z][\w.:-]*(?:\s[^<>]*)?/?>"), ""),
     (re.compile(r"[ \t]+$", re.M), ""),
 ]
 
+_NOT_A_HEADING = re.compile(r"^[\w.-]+:\s*\S*[=/$]")
 _HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*(?:\{#([\w-]+)\})?\s*#*\s*$")
 
 
@@ -95,6 +98,7 @@ def _clean_prose(text: str) -> str:
     text = _INLINE_CODE.sub(_stash, text)
     for rx, repl in _PROSE_RULES:
         text = rx.sub(repl, text)
+    text = html.unescape(text)
     return re.sub(r"\x00(\d+)\x00", lambda m: saved[int(m[1])], text)
 
 
@@ -131,6 +135,8 @@ def chunk(body: str, title: str, max_chars: int = 2400, min_chars: int = 40, sma
             elif line.strip().startswith(marker):
                 in_fence = False
         hm = None if in_fence or fm else _HEADING.match(line)
+        if hm and _NOT_A_HEADING.match(hm.group(2)):  # e.g. "# yaml-language-server: $schema=…"
+            hm = None
         if hm and len(hm.group(1)) <= 3:
             level, text = len(hm.group(1)), _unescape(hm.group(2).strip())
             stack = [(lv, t) for lv, t in stack if lv < level] + [(level, text)]

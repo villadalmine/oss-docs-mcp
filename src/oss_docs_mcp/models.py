@@ -35,22 +35,44 @@ class VersionSpec(BaseModel):
 
     - docusaurus: read versions.json and index versioned_docs/version-<v>/ (one checkout)
     - git_tags:   one sparse checkout per release tag matching tag_pattern
+    - version_dirs: versions are sibling directories in one checkout
+                  (e.g. Hugo content/docs/<section>/{latest,main,1.6.x})
     - branch:     a single rolling version from git.ref (projects without versioned docs)
     """
 
-    mode: Literal["docusaurus", "git_tags", "branch"] = "branch"
+    mode: Literal["docusaurus", "git_tags", "version_dirs", "branch"] = "branch"
     keep: int = Field(3, ge=1, description="How many most-recent releases to keep indexed")
     include_current: bool = Field(False, description="Also index the unreleased docs on git.ref")
     current_label: str = "next"
     tag_pattern: str = r"^v?\d+\.\d+\.\d+$"
+    docusaurus_root: str = Field("", description="Repo subdir holding the Docusaurus site (e.g. 'site')")
+    # version_dirs mode
+    roots: list[str] = Field(default_factory=list, description="Templates with {dir}, e.g. content/docs/kubernetes/{dir}")
+    dir_pattern: str = Field(r"^v?\d+\.\d+(\.\d+|\.x)?$", description="Which sibling dirs are releases")
+    latest_dir: str | None = Field("latest", description="Dir that holds the latest release, if any")
+    current_dir: str | None = Field("main", description="Dir with unreleased docs (used if include_current)")
+    exclude_dirs: list[str] = Field(default_factory=list, description="Version dirs to ignore")
 
 
 class UrlSpec(BaseModel):
     """How a file path maps to the public docs URL (best effort; `source_url` is always exact)."""
 
     docs_base: str = Field(description="Public URL of the docs root, trailing slash")
-    style: Literal["docusaurus", "hugo", "mkdocs", "plain"] = "plain"
+    style: Literal["docusaurus", "hugo", "mkdocs", "mintlify", "plain"] = "plain"
+    content_root: str | None = Field(
+        None, description="Repo-relative dir that maps to docs_base (default: each docs root)")
     current_path: str = Field("next", description="Docusaurus route segment for unreleased docs")
+
+
+class HugoSpec(BaseModel):
+    """Hugo single-sourcing: resolve include shortcodes and version/section conditionals."""
+
+    include_shortcodes: list[str] = Field(default_factory=lambda: ["reuse"])
+    include_dirs: list[str] = Field(default_factory=list, description="e.g. [assets] (also checked out)")
+    conditionals: dict[str, str] = Field(
+        default_factory=dict,
+        description="shortcode → context key, e.g. {version: version, conditional-text: section}",
+    )
 
 
 class SourceSpec(BaseModel):
@@ -64,6 +86,7 @@ class SourceSpec(BaseModel):
     git: GitSpec
     versions: VersionSpec = Field(default_factory=VersionSpec)
     url: UrlSpec
+    hugo: HugoSpec | None = None
 
 
 @dataclass
@@ -80,6 +103,7 @@ class DocSet:
     commit_sha: str
     commit_date: str
     url_prefix: str
+    contexts: dict[str, dict[str, str]] = field(default_factory=dict)  # root → {version, section, dir}
 
 
 @dataclass

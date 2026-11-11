@@ -26,17 +26,22 @@ web search. Each milestone ends with something runnable and verified.
 - [x] `scripts/smoke_mcp.py` (real MCP client), `scripts/token_benchmark.py` (10–30× vs HTML fetch)
 - [x] 13 offline tests
 
-## H3 — Discovery: "which tool is best for this site?"
-- [ ] `oss-docs probe <url|repo>`: find the source repo (edit-this-page links, GitHub links),
-      detect the framework (docusaurus.config, hugo.yaml/config.toml, mkdocs.yml, Mintlify
-      docs.json, Sphinx conf.py), versions (versions.json, tags), `llms.txt`/`llms-full.txt`,
-      sitemap → ranked strategies + draft `sources/<id>.yaml`
-- [ ] `llms_txt` strategy (sites that publish llms-full.txt or .md links)
-- [ ] Sources: **SGLang** (Mintlify, tags v0.5.x), **agentgateway** (Hugo website + tags),
-      **Agent Router** (ex Envoy AI Gateway, `site/`), **Kubeflow** (Hugo, branch `master`)
-- [ ] Framework parsers: Mintlify components, Sphinx/MyST basics
+## H3 — Discovery: "which tool is best for this site?" ✅
+- [x] `oss-docs probe <url|repo> [--write]`: GitHub links on the site + conventional website repos
+      of the same org, framework detection (Docusaurus incl. subdir sites, Hugo incl. version
+      dirs, MkDocs, Mintlify), release tags, `llms.txt`/`llms-full.txt`, sitemap → ranked
+      strategies (with coverage penalty for sub-project docs) + draft manifest.
+      Verified: right mode for all 6 projects.
+- [x] New modes/options: `version_dirs`, `docusaurus_root`, `url.content_root`, style `mintlify`
+- [x] Hugo single-sourcing: `reuse` includes + `version` / `conditional-text` conditionals
+- [x] Sources: **SGLang** (tags), **agentgateway** (version dirs + reuse), **Agent Router**
+      (Docusaurus in `site/`), **Kubeflow** (branch). 32/32 sampled URLs → 200 (sites 404 properly)
+- [x] 22 offline tests
+- Moved to H4: `llms_txt` strategy (no current project needs it: all have a git source)
+- Known gap: `{{< github url=… >}}` remote includes inside code blocks are left as-is (they show the file URL)
 
-## H4 — Scrape fallback (only when there is no source)
+## H4 — Non-git sources (only when there is no source repo)
+- [ ] `llms_txt` strategy: llms-full.txt (split by page) or llms.txt (fetch linked .md)
 - [ ] `crawl` strategy with **crawl4ai** as an optional extra (`uv sync --extra crawl`)
 - [ ] Respect robots.txt, rate limit, cache by ETag; version = crawl date
 - [ ] Same chunk/metadata contract as git sources

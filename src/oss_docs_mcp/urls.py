@@ -41,7 +41,7 @@ def route(rel_path: str, style: str, meta: dict) -> str:
         segs = parts if stem.lower() in _INDEX_NAMES else [*parts, stem]
         return "/".join(s.lower() for s in segs)
 
-    if style == "mkdocs":
+    if style in ("mkdocs", "mintlify"):
         segs = parts if stem.lower() in _INDEX_NAMES else [*parts, stem]
         return "/".join(segs)
 

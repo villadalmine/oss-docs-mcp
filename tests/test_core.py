@@ -128,3 +128,56 @@ def test_store_roundtrip_and_version_filter(tmp_path):
     assert "source: https://github.com/kserve/website/blob/" in out and "version=1.1" in out
     assert st.prune_versions("demo", {"1.1"}) == ["1.0"]
     assert render.versions(st, "demo").count("release") == 1
+
+
+# ---------------------------------------------------------------- H3: Hugo single-sourcing
+from oss_docs_mcp import hugo  # noqa: E402
+from oss_docs_mcp.models import HugoSpec  # noqa: E402
+
+HUGO = HugoSpec(include_dirs=["assets"], conditionals={"version": "version", "conditional-text": "section"})
+
+
+def test_hugo_reuse_and_conditionals(tmp_path):
+    (tmp_path / "assets/p").mkdir(parents=True)
+    (tmp_path / "assets/p/page.md").write_text(
+        "Intro.\n{{< version exclude-if=\"1.5.x,1.6.x\" >}}New in 1.7{{< /version >}}\n"
+        "{{< conditional-text include-if=\"kubernetes\" >}}K8s only "
+        "{{< version include-if=\"1.6.x\" >}}(1.6 note){{< /version >}}{{< /conditional-text >}}\n"
+        "{{< reuse \"p/snippet.md\" >}}"
+    )
+    (tmp_path / "assets/p/snippet.md").write_text("---\ntitle: x\n---\nShared snippet.")
+    body = '{{< reuse "p/page.md" >}}'
+    k17 = hugo.resolve(body, tmp_path, HUGO, {"version": "1.7.x", "section": "kubernetes"})
+    assert "New in 1.7" in k17 and "K8s only" in k17 and "1.6 note" not in k17 and "Shared snippet." in k17
+    s16 = hugo.resolve(body, tmp_path, HUGO, {"version": "1.6.x", "section": "standalone"})
+    assert "New in 1.7" not in s16 and "K8s only" not in s16 and "title: x" not in s16
+    k16 = hugo.resolve(body, tmp_path, HUGO, {"version": "1.6.x", "section": "kubernetes"})
+    assert "(1.6 note)" in k16
+
+
+def test_yaml_comment_is_not_a_heading_and_entities_decoded():
+    chunks = markdown.chunk(markdown.clean("## Real\n\n# yaml-language-server: $schema=https&#58;//x/y\n" + "body " * 20), "T")
+    assert [c.heading for c in chunks] == ["T › Real"]
+    assert "https://x/y" in chunks[0].content
+
+
+def test_mintlify_components():
+    out = markdown.clean('<Note>Careful</Note>\n<Tabs><Tab title="Docker">run it</Tab></Tabs>')
+    assert "> **Note:** Careful" in out and "**Docker**" in out and "<Tab" not in out
+
+
+# ---------------------------------------------------------------- H3: probe helpers (offline)
+from oss_docs_mcp import probe as probe_mod  # noqa: E402
+
+
+@pytest.mark.parametrize(("full", "expected"), [
+    ("kserve/website", "kserve"), ("llm-d/llm-d.github.io", "llm-d"), ("sgl-project/sglang", "sglang"),
+    ("theagentrouter/agent-router", "agent-router"), ("kubeflow/website", "kubeflow"),
+])
+def test_guess_id(full, expected):
+    assert probe_mod._guess_id(full) == expected
+
+
+def test_docs_base():
+    assert probe_mod._docs_base("https://kserve.github.io/website/docs/intro") == "https://kserve.github.io/website/docs/"
+    assert probe_mod._docs_base("https://llm-d.ai/") == "https://llm-d.ai/docs/"

@@ -1,0 +1,17 @@
+# Kubeflow — ML platform on Kubernetes (Trainer, Pipelines, Katib, Notebooks, Model Registry, KServe)
+id: kubeflow
+name: Kubeflow
+description: Kubernetes ML platform docs (Trainer, Pipelines, Katib, Notebooks, Model Registry, Spark Operator, Hub).
+homepage: https://www.kubeflow.org/
+license: CC-BY-4.0
+categories: [mlops, training, kubernetes, cncf]
+strategy: git
+git:
+  repo: https://github.com/kubeflow/website
+  ref: master
+  docs_dirs: [content/en/docs]
+versions:
+  mode: branch            # the site is not versioned; version = branch, commit pinned in metadata
+url:
+  docs_base: https://www.kubeflow.org/docs/
+  style: hugo

@@ -5,10 +5,11 @@ from __future__ import annotations
 import fnmatch
 import hashlib
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from oss_docs_mcp import config, markdown, urls
+from oss_docs_mcp import config, hugo, markdown, urls
 from oss_docs_mcp.fetchers import git
 from oss_docs_mcp.models import DocSet, Page, SourceSpec
 from oss_docs_mcp.store import Store
@@ -40,18 +41,48 @@ def resolve_docsets(spec: SourceSpec, cache: Path) -> list[DocSet]:
     if v.mode == "docusaurus":
         dest = base / "_repo"
         sha = git.checkout(g.repo, g.ref, dest)
-        vfile = dest / "versions.json"
-        releases = json.loads(vfile.read_text())[: v.keep] if vfile.exists() else []
-        paths = [f"versioned_docs/version-{r}" for r in releases] + (["docs"] if v.include_current else [])
+        site = v.docusaurus_root.strip("/")
+        sub = f"{site}/" if site else ""
+        raw = git.show(dest, f"{sub}versions.json")  # read without materialising the site
+        releases = json.loads(raw)[: v.keep] if raw else []
+        paths = [f"{sub}versioned_docs/version-{r}" for r in releases] + ([f"{sub}docs"] if v.include_current else [])
         git.set_sparse(dest, paths)
         date = git.commit_date(dest)
         prefix = u.docs_base.rstrip("/") + "/"
         for i, r in enumerate(releases):
-            sets.append(DocSet(spec.id, r, "release", i == 0, dest, [f"versioned_docs/version-{r}"],
+            sets.append(DocSet(spec.id, r, "release", i == 0, dest, [f"{sub}versioned_docs/version-{r}"],
                                g.ref, sha, date, prefix if i == 0 else f"{prefix}{r}/"))
         if v.include_current:
-            sets.append(DocSet(spec.id, v.current_label, "current", not releases, dest, ["docs"],
+            sets.append(DocSet(spec.id, v.current_label, "current", not releases, dest, [f"{sub}docs"],
                                g.ref, sha, date, f"{prefix}{u.current_path}/"))
+        return sets
+
+    if v.mode == "version_dirs":
+        if not v.roots:
+            raise ValueError("version_dirs mode needs versions.roots (templates with {dir})")
+        dest = base / "_repo"
+        sha = git.checkout(g.repo, g.ref, dest)
+        date = git.commit_date(dest)
+        parent = v.roots[0].split("{dir}")[0].rstrip("/")
+        found = set(git.ls_dirs(dest, parent)) - set(v.exclude_dirs)
+        rx = re.compile(v.dir_pattern)
+        numbered = sorted((d for d in found if rx.search(d)), key=git.version_key, reverse=True)
+        chosen: list[tuple[str, str, bool]] = []  # (dir, kind, is_latest)
+        if v.latest_dir and v.latest_dir in found:
+            chosen.append((v.latest_dir, "release", True))
+        chosen += [(d, "release", not chosen and i == 0) for i, d in enumerate(numbered)]
+        chosen = chosen[: v.keep]
+        if v.include_current and v.current_dir and v.current_dir in found:
+            chosen.append((v.current_dir, "current", False))
+        extra = spec.hugo.include_dirs if spec.hugo else []
+        git.set_sparse(dest, [r.format(dir=d) for d, _, _ in chosen for r in v.roots] + extra)
+        site_map = hugo.site_versions(dest, git.show)
+        for d, kind, latest in chosen:
+            roots = [r.format(dir=d) for r in v.roots]
+            vname = site_map.get(d) or _version_from_index(dest, roots[0]) or d
+            label = v.current_label if kind == "current" else vname
+            ctx = {r: {"version": vname, "dir": d, "section": Path(r).parent.name} for r in roots}
+            sets.append(DocSet(spec.id, label, kind, latest, dest, roots, g.ref, sha, date, u.docs_base, ctx))
         return sets
 
     if v.mode == "git_tags":
@@ -59,13 +90,13 @@ def resolve_docsets(spec: SourceSpec, cache: Path) -> list[DocSet]:
         for i, tag in enumerate(tags):
             dest = base / tag
             sha = git.checkout(g.repo, tag, dest)
-            git.set_sparse(dest, g.docs_dirs)
+            git.set_sparse(dest, g.docs_dirs + _extra(spec))
             sets.append(DocSet(spec.id, tag, "release", i == 0, dest, g.docs_dirs, tag, sha,
                                git.commit_date(dest), u.docs_base))
         if v.include_current or not tags:
             dest = base / "_current"
             sha = git.checkout(g.repo, g.ref, dest)
-            git.set_sparse(dest, g.docs_dirs)
+            git.set_sparse(dest, g.docs_dirs + _extra(spec))
             sets.append(DocSet(spec.id, v.current_label if tags else g.ref, "current", not tags, dest,
                                g.docs_dirs, g.ref, sha, git.commit_date(dest), u.docs_base))
         return sets
@@ -73,8 +104,23 @@ def resolve_docsets(spec: SourceSpec, cache: Path) -> list[DocSet]:
     # branch: single rolling version
     dest = base / "_branch"
     sha = git.checkout(g.repo, g.ref, dest)
-    git.set_sparse(dest, g.docs_dirs)
+    git.set_sparse(dest, g.docs_dirs + _extra(spec))
     return [DocSet(spec.id, g.ref, "current", True, dest, g.docs_dirs, g.ref, sha, git.commit_date(dest), u.docs_base)]
+
+
+def _extra(spec: SourceSpec) -> list[str]:
+    return list(spec.hugo.include_dirs) if spec.hugo else []
+
+
+def _version_from_index(dest: Path, root: str) -> str | None:
+    """'Version 1.7.x' / 'Agentgateway v2.2.x' in <root>/_index.md title → '1.7.x'."""
+    for name in ("_index.md", "index.md"):
+        raw = git.show(dest, f"{root}/{name}")
+        if raw:
+            meta, _ = markdown.split_frontmatter(raw)
+            m = re.search(r"\d+\.\d+(?:\.\d+|\.x)?", str(meta.get("title", "")))
+            return m.group(0) if m else None
+    return None
 
 
 # ------------------------------------------------------------------- parsing
@@ -98,13 +144,20 @@ def parse_page(ds: DocSet, spec: SourceSpec, root: str, rel: str, f: Path) -> Pa
     meta, body = markdown.split_frontmatter(raw)
     if meta.get("draft") is True or meta.get("unlisted") is True:
         return None
+    if spec.hugo:
+        ctx = ds.contexts.get(root) or {"version": ds.version, "dir": ds.version, "section": ""}
+        body = hugo.resolve(body, ds.checkout, spec.hugo, ctx)
     body = markdown.clean(body)
     title = str(
         meta.get("title") or meta.get("sidebar_label") or markdown.first_h1(body)
         or Path(rel).stem.replace("-", " ").replace("_", " ").title()
     )
-    url = urls.join(ds.url_prefix, urls.route(rel, spec.url.style, meta), spec.url.style)
     repo_path = f"{root}/{rel}"
+    url_rel = rel
+    if spec.url.content_root:  # route relative to a fixed site dir (version/section are part of the URL)
+        croot = spec.url.content_root.strip("/") + "/"
+        url_rel = repo_path[len(croot):] if repo_path.startswith(croot) else rel
+    url = urls.join(ds.url_prefix, urls.route(url_rel, spec.url.style, meta), spec.url.style)
     page = Page(
         path=repo_path,
         url=url,

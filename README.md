@@ -12,8 +12,8 @@ It is project-agnostic: **adding a project = adding one YAML file** in [`sources
 
 | | |
 |---|---|
-| Projects (H1) | KServe (0.19, 0.20, 0.21, next), llm-d (0.9, 0.10, 1.0) |
-| Index | SQLite FTS5 (BM25), single ~20 MB file, no GPU, no server |
+| Projects | KServe (0.19–0.21, next) · llm-d (0.9–1.0) · SGLang (v0.5.22, v0.5.23, next) · agentgateway (1.6.x, 1.7.x, main) · Agent Router / ex Envoy AI Gateway (1.0–1.2, next) · Kubeflow (master) |
+| Index | SQLite FTS5 (BM25), single file (~90 MB for 6 projects / 18 versions), no GPU, no server |
 | Freshness | `oss-docs sync` (sparse git, ~5 s when nothing changed) |
 | Tools | `list_projects`, `list_versions`, `search_docs`, `read_chunks`, `get_page_outline` |
 
@@ -30,6 +30,7 @@ uv run oss-docs sync               # fetch + index all (first run ~1 min)
 uv run oss-docs search "prefill decode disaggregation" -p llm-d
 uv run oss-docs read 30150         # full chunk with citation
 uv run oss-docs outline kserve autoscaling -v 0.20
+uv run oss-docs probe https://docs.example.io/   # which strategy fits a new site? drafts the YAML
 uv run pytest -q                   # offline tests
 uv run python scripts/smoke_mcp.py # end-to-end over MCP stdio
 ```
@@ -101,17 +102,28 @@ git:
   docs_dirs: [docs]          # branch / git_tags modes
   exclude: [reference/controlplane-client/*]
 versions:
-  mode: docusaurus           # docusaurus | git_tags | branch
+  mode: docusaurus           # docusaurus | git_tags | version_dirs | branch
   keep: 3                    # releases kept indexed (older ones are pruned)
   include_current: true      # also index unreleased docs on `ref`
 url:
   docs_base: https://kserve.github.io/website/docs/
-  style: docusaurus          # docusaurus | hugo | mkdocs | plain
+  style: docusaurus          # docusaurus | hugo | mkdocs | mintlify | plain
+  # content_root: content/docs   # map URLs from a fixed site dir (keeps section/version in the URL)
 ```
 
 Which mode? See [docs/STRATEGIES.md](docs/STRATEGIES.md). Short version: docs in git with
 `versions.json` → `docusaurus`; docs folder in the code repo, released by tag → `git_tags`;
-single rolling site (e.g. Kubeflow) → `branch`. `oss-docs probe <url>` will suggest it (H3).
+versions as sibling dirs (e.g. agentgateway `content/docs/<section>/{latest,1.6.x,main}`) →
+`version_dirs`; single rolling site (e.g. Kubeflow) → `branch`.
+
+**Let `probe` decide**: `oss-docs probe <docs-url|github-url> [--write]` inspects the site
+(`llms.txt`, `llms-full.txt`, sitemap, GitHub links) and the candidate repos (Docusaurus,
+Hugo, MkDocs, Mintlify, version dirs, release tags), ranks the strategies with reasons and
+drafts `sources/<id>.yaml`. It picks the right mode for all 6 current projects.
+
+Hugo sites that single-source their pages (`{{< reuse "…" >}}` + `{{< version include-if=… >}}`
+/ `{{< conditional-text … >}}`) are resolved per version and section via the `hugo:` block — see
+[`sources/agentgateway.yaml`](sources/agentgateway.yaml).
 
 ## Metadata kept per chunk
 
@@ -131,6 +143,8 @@ src/oss_docs_mcp/
   pipeline.py            versions → docsets → parse → incremental (re)index + prune
   markdown.py            frontmatter, MDX/Docusaurus/Hugo cleanup (fences untouched), chunking
   urls.py                path → public URL per framework
+  hugo.py                Hugo include shortcodes + version/section conditionals
+  probe.py               strategy discovery for a new site/repo
   store.py               SQLite FTS5, version-aware search
   render.py              compact citation-first output (shared by MCP + CLI)
   server.py / cli.py     MCP server / `oss-docs` CLI

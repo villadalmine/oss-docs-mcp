@@ -1,0 +1,20 @@
+# Agent Router (formerly Envoy AI Gateway) — AI + MCP gateway on Envoy Gateway
+id: agent-router
+name: Agent Router (ex Envoy AI Gateway)
+description: AI and MCP gateway built on Envoy / Envoy Gateway; OpenAI-compatible API, credentials, quotas, failover, usage attribution.
+homepage: https://theagentrouter.ai/
+license: Apache-2.0
+categories: [ai-gateway, mcp, kubernetes, envoy]
+strategy: git
+git:
+  repo: https://github.com/theagentrouter/agent-router
+  ref: main
+versions:
+  mode: docusaurus
+  docusaurus_root: site   # site/versions.json + site/versioned_docs/
+  keep: 3
+  include_current: true
+url:
+  docs_base: https://theagentrouter.ai/docs/
+  style: docusaurus
+  current_path: next
