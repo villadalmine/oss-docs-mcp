@@ -40,6 +40,9 @@ def resolve(body: str, checkout: Path, spec: HugoSpec, ctx: dict[str, str], dept
             return ""
 
         body = rx.sub(_include, body)
+    for name in spec.drop_shortcodes:
+        n = re.escape(name)
+        body = re.sub(r"\{\{[<%]\s*" + n + r"\b[^}]*[%>]\}\}.*?\{\{[<%]\s*/\s*" + n + r"\s*[%>]\}\}", "", body, flags=re.S)
     return _conditionals(body, spec, ctx) if spec.conditionals else body
 
 

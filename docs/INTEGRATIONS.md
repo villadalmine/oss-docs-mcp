@@ -91,6 +91,22 @@ Permanent: `deploy/oss-docs-mcp.service` (systemd `--user` unit, instructions in
 `--host 0.0.0.0` matters: bound to `127.0.0.1` the SDK only accepts `Host: localhost`, and Open
 WebUI in a container calls it as `host.docker.internal`.
 
+**Or everything in containers** (no `host-gateway` needed: same network):
+
+```bash
+podman compose -f deploy/compose.yaml up -d     # oss-docs (:8765) + Open WebUI (:3000)
+# first start builds the index inside the volume (~2-3 min), or pulls the weekly release
+```
+
+Then in Open WebUI use `http://oss-docs:8765/mcp` as the URL below. Image alone:
+`podman build -t oss-docs-mcp -f Containerfile . && podman run -p 8765:8765 -v oss-docs-data:/data oss-docs-mcp`.
+
+> Verified (2026-11-11, Podman): empty volume → entrypoint syncs 6 projects → serves; MCP
+> `initialize` returns 200 with `Host: oss-docs:8765` and `Host: host.docker.internal:8765`;
+> `list_projects` / `whats_new` work over HTTP. Tip: test with `127.0.0.1`, not `localhost` —
+> on some hosts `localhost` resolves to IPv6 and rootless port forwarding only listens on IPv4.
+> Don't bind-mount your working `data/` with `:U` — it re-owns the files to the container user.
+
 ### 3.2 Register it in Open WebUI (native MCP, Open WebUI ≥ 0.6.31)
 
 1. **Admin Panel → Settings → External Tools → `+` (Add connection)**
@@ -160,4 +176,13 @@ docker exec open-webui curl -s -o /dev/null -w '%{http_code}\n' http://host.dock
 - **Claude Desktop / Cursor / VS Code (Cline, Roo)**: same JSON as §1 in their MCP config file.
 - **Goose**: `goose configure` → Add Extension → Command-line → `uv --directory $REPO run oss-docs-mcp`.
 - **agentgateway (lab)**: add an MCP target `http://<host>:8765/mcp`; one route exposes it to
-  every client with the gateway's auth (planned in ROADMAP H6).
+  every client with the gateway's auth.
+
+## 5. rag-tutor (Quad-MCP)
+
+`rag-tutor` (sibling directory) imports this index read-only and, in `/chat`, adds the top
+version-pinned sections when the question **names an indexed project** (KServe, llm-d, SGLang,
+agentgateway, Agent Router / Envoy AI Gateway, Kubeflow) — or when the request sets
+`oss_docs_project` / `oss_docs_version`. `/mcp/status` and `/mcp/test` (`target: "oss-docs"`)
+report it. Its `mcp_servers_config.json` also lists `oss-docs-mcp` for multi-MCP clients.
+Requirement: `../oss-docs-mcp/data/oss_docs.db` exists (`oss-docs sync` or `oss-docs pull`).

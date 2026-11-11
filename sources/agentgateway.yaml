@@ -32,3 +32,4 @@ hugo:
   conditionals:
     version: version              # {{< version include-if/exclude-if="1.6.x,..." >}}
     conditional-text: section     # {{< conditional-text include-if="kubernetes" >}}
+  drop_shortcodes: [doc-test]     # hidden CI test scripts embedded in pages (not rendered on the site)

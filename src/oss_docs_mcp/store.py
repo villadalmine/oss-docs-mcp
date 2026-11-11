@@ -205,11 +205,14 @@ class Store:
         return pref[0] if pref else None
 
     def search(self, query: str, project: str | None = None, version: str | None = None,
-               limit: int = 5, per_page: int = 2) -> list[Hit]:
+               limit: int = 5, per_page: int = 2, require_all: bool = False) -> list[Hit]:
+        """BM25 search. All terms first, then any term (unless require_all, for precision callers)."""
         terms = [t for t in _TOKEN.findall(query) if len(t) > 1]
         if not terms:
             return []
         quoted = [f'"{t}"' for t in terms]
+        if require_all:
+            return self._search(" ".join(quoted), project, version, limit, per_page)
         # precision first (all terms), then recall (any term)
         for expr in (" ".join(quoted), " OR ".join(quoted)):
             hits = self._search(expr, project, version, limit, per_page)

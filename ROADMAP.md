@@ -65,13 +65,20 @@ web search. Each milestone ends with something runnable and verified.
 - Pending GitHub repo: workflows and `pull` run for real once the repo is pushed
 - [ ] Release notes / CHANGELOG per tag (moved to H7 backlog)
 
-## H6 — Integration
-- [ ] rag-tutor gateway: Tri-MCP → Quad-MCP (books + k8s docs + certs + oss docs)
-- [ ] study-cybercirujas: map certification topics → project docs (`categories`, tags)
-- [ ] Container image + Helm chart; register behind agentgateway in the lab (one MCP route)
+## H6 — Integration ✅ (partial: lab deployment pending)
+- [x] Container image (`Containerfile`, non-root, entrypoint: `pull` → fallback `sync` on first start)
+- [x] `deploy/compose.yaml`: oss-docs + Open WebUI on one network (`http://oss-docs:8765/mcp`)
+- [x] `deploy/oss-docs-mcp.service` (systemd --user) and caps for small local models
+- [x] rag-tutor gateway: Tri-MCP → Quad-MCP (branch `feat/oss-docs-mcp` in rag-tutor): `/chat`
+      enrichment when a project is named (or forced), `/mcp/status`, `/mcp/test target=oss-docs`
+- [x] Verified: image from empty volume → serves; Host `oss-docs:8765` accepted; rag-tutor
+      no-LLM suite passes; `/chat` injects `kserve@0.21` / pinned `agentgateway@1.6.x` sources
+- [ ] study-cybercirujas: map certification topics → project docs (needs its study-flow; proposal)
+- [ ] Register behind agentgateway in the lab + Helm chart (hand-off to ia-gateway / gitops)
 - [ ] Optional: fold k8s-docs-mcp in as a source + plugin tools (canonical manifests, API versions)
 
 ## H7 — Retrieval quality
+- [ ] Release notes / CHANGELOG per tag (from H5)
 - [ ] Eval set (question → expected page/section) per project, recall@5 / MRR in CI
 - [ ] Only if the eval shows a gap: hybrid retrieval (embeddings) reusing rag-tutor's reranker
 - [ ] Structured extractors: CRD fields / Helm values as first-class lookups

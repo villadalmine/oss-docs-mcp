@@ -63,6 +63,9 @@ uv run oss-docs-mcp --transport streamable-http --host 0.0.0.0 --port 8765   # โ
 Step-by-step for **Claude Code, Antigravity / `agy` and Open WebUI with a local LLM** (both verified
 end to end): [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
 
+Containers: `podman compose -f deploy/compose.yaml up -d` (oss-docs + Open WebUI). rag-tutor uses
+this index as its 4th MCP source (see INTEGRATIONS ยง5).
+
 Env vars: `OSS_DOCS_HOME` (data dir, default `./data`), `OSS_DOCS_SOURCES`, `OSS_DOCS_DB`, `OSS_DOCS_MAX_HITS`,
 `OSS_DOCS_MAX_READ_TOKENS` (caps for small-context local models; also `--max-read-tokens`).
 
@@ -156,6 +159,8 @@ src/oss_docs_mcp/
   render.py              compact citation-first output (shared by MCP + CLI)
   server.py / cli.py     MCP server / `oss-docs` CLI
 scripts/                 smoke_mcp.py, token_benchmark.py
+deploy/                  compose.yaml (+ Open WebUI), systemd unit, container entrypoint
+Containerfile            non-root image serving streamable HTTP on :8765/mcp
 docs/STRATEGIES.md       acquisition strategy ADR + evaluation of scraping tools
 ```
 

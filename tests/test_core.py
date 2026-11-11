@@ -309,3 +309,9 @@ def test_pull_index_installs_verified_db(tmp_path):
     with httpx.Client(transport=httpx.MockTransport(handler)) as c:
         assert pull_index(c, "o/r", dest) == "index-20261111"
     assert Store(dest).stats()["chunks"] == 1
+
+
+def test_hugo_drop_shortcodes(tmp_path):
+    spec = HugoSpec(include_shortcodes=[], drop_shortcodes=["doc-test"])
+    out = hugo.resolve('Keep.\n{{< doc-test paths="x" >}}\n# hidden comment\nrun.sh\n{{< /doc-test >}}\nAfter.', tmp_path, spec, {})
+    assert "hidden" not in out and "Keep." in out and "After." in out

@@ -1,0 +1,35 @@
+# oss-docs-mcp + Open WebUI on one network: Open WebUI reaches the MCP at http://oss-docs:8765/mcp
+#   podman compose -f deploy/compose.yaml up -d      (or docker compose)
+# Open WebUI → Admin Panel → Settings → External Tools → + → MCP (Streamable HTTP) → http://oss-docs:8765/mcp
+# Ollama on the host: OLLAMA_BASE_URL points to it (host.containers.internal for Podman,
+# host.docker.internal + extra_hosts for Docker).
+services:
+  oss-docs:
+    build:
+      context: ..
+      dockerfile: Containerfile
+    image: oss-docs-mcp:local
+    environment:
+      OSS_DOCS_MAX_READ_TOKENS: "4000"      # keep small-context local models safe
+    volumes:
+      - oss-docs-data:/data
+    ports:
+      - "8765:8765"                          # optional: also expose to Claude/agy on the host
+    restart: unless-stopped
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    environment:
+      OLLAMA_BASE_URL: http://host.containers.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - open-webui-data:/app/backend/data
+    ports:
+      - "3000:8080"
+    depends_on: [oss-docs]
+    restart: unless-stopped
+
+volumes:
+  oss-docs-data:
+  open-webui-data:

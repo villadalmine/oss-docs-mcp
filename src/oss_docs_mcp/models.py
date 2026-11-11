@@ -73,6 +73,8 @@ class HugoSpec(BaseModel):
         default_factory=dict,
         description="shortcode → context key, e.g. {version: version, conditional-text: section}",
     )
+    drop_shortcodes: list[str] = Field(
+        default_factory=list, description="Paired shortcodes removed WITH their body (e.g. hidden doc-test scripts)")
 
 
 class WebSpec(BaseModel):
