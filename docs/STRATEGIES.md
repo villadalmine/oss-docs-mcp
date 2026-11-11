@@ -44,7 +44,7 @@ the *docs* repo, so it also checks `<org>/website`, `<org>/<org>.github.io`, `<o
 
 | Repo | What it is | Verdict here |
 |---|---|---|
-| unclecode/crawl4ai (Apache-2.0) | Async crawler → LLM-ready markdown, local | **Use** as the H4 fallback |
+| unclecode/crawl4ai (Apache-2.0) | Async crawler → LLM-ready markdown, local | **Used** as `strategy: crawl` (optional extra, verified 0.9.5) |
 | microsoft/markitdown (MIT) | Files (PDF/DOCX/PPTX/HTML/EPUB) → markdown | **Useful for rag-tutor** ingestion, not for docs sites |
 | firecrawl/firecrawl (AGPL-3.0) | Scraping SaaS / heavy self-host | No: AGPL, Redis+workers, duplicates crawl4ai |
 | browser-use/browser-use (MIT) | LLM drives a browser | No: non-deterministic, spends tokens; for interactive tasks |

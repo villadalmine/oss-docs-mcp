@@ -38,6 +38,8 @@ _PROSE_RULES: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"<(?:TabItem|Tab|Step|Accordion|Card|Update)\b[^>]*?\b(?:label|title)=[\"']([^\"']+)[\"'][^>]*>"), r"**\1**"),
     (re.compile(r"<(Note|Tip|Warning|Info|Check|Danger)>"), lambda m: f"> **{m[1]}:** "),
     (re.compile(r"\{\{[<%].*?[%>]\}\}", re.S), ""),
+    # permalink anchors left by HTML→markdown converters: [ ](url) [#](url) [¶](url)
+    (re.compile(r"\[\s*(?:#|¶|🔗|§)?\s*\]\([^)\s]*\)"), ""),
     # remaining HTML/JSX tags (text content is kept)
     (re.compile(r"</?[A-Za-z][\w.:-]*(?:\s[^<>]*)?/?>"), ""),
     (re.compile(r"[ \t]+$", re.M), ""),

@@ -94,7 +94,7 @@ class Store:
                 "INSERT OR REPLACE INTO projects VALUES (?,?,?,?,?,?,?,?,?)",
                 (
                     spec.id, spec.name, spec.description, spec.homepage, spec.license,
-                    json.dumps(spec.categories), spec.git.web_url, spec.model_dump_json(), now(),
+                    json.dumps(spec.categories), spec.origin, spec.model_dump_json(), now(),
                 ),
             )
 

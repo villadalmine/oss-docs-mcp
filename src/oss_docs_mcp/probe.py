@@ -280,19 +280,31 @@ def probe(target: str) -> Report:
         rep.repos = weights.most_common(5)
         for full, _ in rep.repos:
             rep.strategies += _analyse_repo(gh, full, rep)
-    if rep.llms_full:
-        rep.strategies.append(Strategy(60, "llms-full.txt", f"site publishes llms-full.txt ({rep.llms_full // 1024} KiB): "
-                                       "latest only, no versions (planned strategy)"))
-    if rep.llms_txt:
-        rep.strategies.append(Strategy(50, "llms.txt", f"site publishes llms.txt ({rep.llms_txt // 1024} KiB index of pages): "
-                                       "latest only (planned strategy)"))
     if rep.site:
-        rep.strategies.append(Strategy(30, "crawl4ai", "fallback: crawl sitemap" + (" (sitemap.xml found)" if rep.sitemap else "")
-                                       + ", respect robots.txt (H4)"))
+        host = urlparse(rep.site).netloc
+        root = _site_root(rep.site)
+        web_id = re.sub(r"[^a-z0-9-]", "-", host.removeprefix("www.").removeprefix("docs.").split(".")[0].lower())
+        base = {"id": web_id, "name": web_id, "homepage": root, "license": "unknown", "categories": []}
+        include = [_docs_base(rep.site)] if "/docs" in rep.site else []
+        if rep.llms_full:
+            rep.strategies.append(Strategy(
+                60, "llms-full.txt", f"site publishes llms-full.txt ({rep.llms_full // 1024} KiB): latest only, no versions",
+                base | {"strategy": "llms_full", "web": {"base": root, "llms_full": urljoin(root, "llms-full.txt"),
+                                                         **({"include": include} if include else {})}}))
+        if rep.llms_txt:
+            rep.strategies.append(Strategy(
+                50, "llms.txt", f"site publishes llms.txt ({rep.llms_txt // 1024} KiB index): fetches each page's .md",
+                base | {"strategy": "llms_txt", "web": {"base": root, "llms_txt": urljoin(root, "llms.txt"),
+                                                        **({"include": include} if include else {})}}))
+        rep.strategies.append(Strategy(
+            30, "crawl4ai", "fallback: crawl the sitemap" + (" (sitemap.xml found)" if rep.sitemap else " (no sitemap!)")
+            + ", robots.txt honoured; lossy HTML→markdown; needs `uv sync --extra crawl`",
+            base | {"strategy": "crawl", "web": {"base": root, "max_pages": 300, "delay": 1.0,
+                                                 **({"include": include} if include else {})}}))
     # coverage: a git source holding far fewer docs than the best one is probably a sub-project
     best_n = max((st.docs for st in rep.strategies), default=0)
     for st in rep.strategies:
-        if st.spec and best_n and st.docs < 0.4 * best_n:
+        if st.name.startswith("git:") and best_n and st.docs < 0.4 * best_n:
             st.score -= 25
             st.reason += f" [only {st.docs}/{best_n} docs → likely a sub-project]"
     rep.strategies.sort(key=lambda s: -s.score)

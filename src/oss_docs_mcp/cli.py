@@ -18,9 +18,11 @@ con = Console()
 @app.command()
 def sources() -> None:
     """List source manifests (sources/*.yaml)."""
-    t = Table("id", "name", "mode", "keep", "repo", "categories")
+    t = Table("id", "name", "strategy", "mode", "keep", "origin", "categories")
     for s in load_sources().values():
-        t.add_row(s.id, s.name, s.versions.mode, str(s.versions.keep), s.git.web_url, ",".join(s.categories))
+        git_ = s.strategy == "git"
+        t.add_row(s.id, s.name, s.strategy, s.versions.mode if git_ else "snapshot",
+                  str(s.versions.keep) if git_ else "1", s.origin, ",".join(s.categories))
     con.print(t)
 
 
@@ -90,7 +92,7 @@ def versions(project: str) -> None:
 @app.command()
 def probe(
     target: str = typer.Argument(..., help="Docs URL (https://docs.x.io) or GitHub repo URL"),
-    write: bool = typer.Option(False, help="Save the best git draft as sources/<id>.yaml (never overwrites)"),
+    write: bool = typer.Option(False, help="Save the best draft as sources/<id>.yaml (never overwrites)"),
 ) -> None:
     """Find the best way to ingest a docs site and draft its source manifest."""
     from oss_docs_mcp import config
@@ -111,7 +113,7 @@ def probe(
     con.print(t)
     best = next((s for s in rep.strategies if s.spec), None)
     if not best:
-        con.print("[yellow]No git source found: llms.txt / crawl strategies are planned (ROADMAP H3/H4).[/yellow]")
+        con.print("[yellow]Nothing usable found (no repo, no llms.txt, no site).[/yellow]")
         return
     text = f"# drafted by `oss-docs probe {target}` — review docs_base, categories and keep\n" + render_yaml(best.spec)
     con.print(f"\n[bold]draft (best: {best.name})[/bold]")

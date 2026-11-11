@@ -7,10 +7,12 @@ import hashlib
 import json
 import re
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from pathlib import Path
+from urllib.parse import urlparse
 
 from oss_docs_mcp import config, hugo, markdown, urls
-from oss_docs_mcp.fetchers import git
+from oss_docs_mcp.fetchers import git, web
 from oss_docs_mcp.models import DocSet, Page, SourceSpec
 from oss_docs_mcp.store import Store
 
@@ -147,21 +149,23 @@ def parse_page(ds: DocSet, spec: SourceSpec, root: str, rel: str, f: Path) -> Pa
     if spec.hugo:
         ctx = ds.contexts.get(root) or {"version": ds.version, "dir": ds.version, "section": ""}
         body = hugo.resolve(body, ds.checkout, spec.hugo, ctx)
-    body = markdown.clean(body)
-    title = str(
-        meta.get("title") or meta.get("sidebar_label") or markdown.first_h1(body)
-        or Path(rel).stem.replace("-", " ").replace("_", " ").title()
-    )
     repo_path = f"{root}/{rel}"
     url_rel = rel
     if spec.url.content_root:  # route relative to a fixed site dir (version/section are part of the URL)
         croot = spec.url.content_root.strip("/") + "/"
         url_rel = repo_path[len(croot):] if repo_path.startswith(croot) else rel
     url = urls.join(ds.url_prefix, urls.route(url_rel, spec.url.style, meta), spec.url.style)
+    fallback = Path(rel).stem.replace("-", " ").replace("_", " ").title()
+    return build_page(meta, body, repo_path, url, f"{spec.git.web_url}/blob/{ds.commit_sha}/{repo_path}", fallback)
+
+
+def build_page(meta: dict, body: str, path: str, url: str, source_url: str, fallback_title: str) -> Page | None:
+    body = markdown.clean(body)
+    title = str(meta.get("title") or meta.get("sidebar_label") or markdown.first_h1(body) or fallback_title)
     page = Page(
-        path=repo_path,
+        path=path,
         url=url,
-        source_url=f"{spec.git.web_url}/blob/{ds.commit_sha}/{repo_path}",
+        source_url=source_url,
         title=title,
         description=str(meta.get("description") or meta.get("summary") or "")[:500],
         content_hash=hashlib.sha256(body.encode()).hexdigest()[:16],
@@ -170,16 +174,46 @@ def parse_page(ds: DocSet, spec: SourceSpec, root: str, rel: str, f: Path) -> Pa
     return page if page.chunks else None
 
 
+# Mintlify & co. prepend "> ## Documentation Index / Fetch … llms.txt" to every .md page
+_AGENT_PREAMBLE = re.compile(r"\A(?:>.*\n)*?>.*llms\.txt.*\n(?:>.*\n)*\s*")
+
+
+def web_docset(spec: SourceSpec, log=print) -> tuple[DocSet, list[Page]]:
+    """Non-git source → a single 'latest' snapshot docset."""
+    docs = web.fetch(spec.strategy, spec.web, log)
+    pages, seen = [], set()
+    for d in docs:
+        meta, body = markdown.split_frontmatter(d.markdown)
+        body = _AGENT_PREAMBLE.sub("", body.lstrip(), count=1)
+        path = urlparse(d.url).path.strip("/") or "index"
+        if path in seen:
+            continue
+        seen.add(path)
+        title = re.split(r"\s+[|–—]\s+", d.title)[0].strip() or d.title  # "Overview | Kubeflow" → "Overview"
+        if p := build_page(meta or {"title": title}, body, path, d.url, d.url, title):
+            pages.append(p)
+    digest = hashlib.sha256("".join(p.content_hash for p in pages).encode()).hexdigest()
+    now = datetime.now(UTC).replace(microsecond=0).isoformat()
+    ds = DocSet(spec.id, "latest", "current", True, Path("."), [], spec.strategy, digest[:40], now, spec.web.base)
+    return ds, pages
+
+
 # ---------------------------------------------------------------------- sync
 def sync_source(spec: SourceSpec, store: Store, force: bool = False, rebuild: bool = True) -> SyncReport:
     """Index one project. Pass rebuild=False when syncing many and call store.rebuild_fts() once."""
     report = SyncReport(spec.id)
     store.upsert_project(spec)
-    docsets = resolve_docsets(spec, config.cache_dir())
+    prefetched: dict[str, list[Page]] = {}
+    if spec.strategy == "git":
+        docsets = resolve_docsets(spec, config.cache_dir())
+    else:
+        ds, pages = web_docset(spec)
+        docsets, prefetched[ds.version] = [ds], pages
     changed = False
     for ds in docsets:
         try:
-            pages = [p for root, rel, f in iter_files(ds, spec) if (p := parse_page(ds, spec, root, rel, f))]
+            pages = prefetched.get(ds.version) if ds.version in prefetched else \
+                [p for root, rel, f in iter_files(ds, spec) if (p := parse_page(ds, spec, root, rel, f))]
             vhash = hashlib.sha256("".join(f"{p.path}:{p.content_hash}" for p in pages).encode()).hexdigest()[:16]
             if not force and store.version_hash(spec.id, ds.version) == vhash:
                 store.touch_version(ds)

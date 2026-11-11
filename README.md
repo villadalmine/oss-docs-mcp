@@ -121,6 +121,9 @@ versions as sibling dirs (e.g. agentgateway `content/docs/<section>/{latest,1.6.
 Hugo, MkDocs, Mintlify, version dirs, release tags), ranks the strategies with reasons and
 drafts `sources/<id>.yaml`. It picks the right mode for all 6 current projects.
 
+**No repo?** `strategy: llms_full | llms_txt | crawl` (crawl4ai, optional extra) index the latest
+snapshot of any site with the same chunks and citations — examples in [`docs/examples/`](docs/examples/).
+
 Hugo sites that single-source their pages (`{{< reuse "…" >}}` + `{{< version include-if=… >}}`
 / `{{< conditional-text … >}}`) are resolved per version and section via the `hugo:` block — see
 [`sources/agentgateway.yaml`](sources/agentgateway.yaml).
@@ -145,6 +148,7 @@ src/oss_docs_mcp/
   urls.py                path → public URL per framework
   hugo.py                Hugo include shortcodes + version/section conditionals
   probe.py               strategy discovery for a new site/repo
+  fetchers/web.py        llms-full.txt / llms.txt / crawl4ai (polite, robots.txt)
   store.py               SQLite FTS5, version-aware search
   render.py              compact citation-first output (shared by MCP + CLI)
   server.py / cli.py     MCP server / `oss-docs` CLI

@@ -1,0 +1,12 @@
+# Example: last resort, no repo and no llms.txt → crawl the sitemap with crawl4ai.
+#   uv sync --extra crawl && uv run python -m playwright install chromium
+# robots.txt is honoured; HTML→markdown is lossy (tabs, collapsed code, nav noise).
+id: example-crawl
+name: Example (crawl4ai)
+strategy: crawl
+web:
+  base: https://www.kubeflow.org/
+  # sitemap: https://www.kubeflow.org/sitemap.xml   # default: <base>/sitemap.xml
+  include: [https://www.kubeflow.org/docs/components/trainer/]
+  max_pages: 300
+  delay: 1.0

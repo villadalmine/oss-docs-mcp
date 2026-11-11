@@ -1,0 +1,10 @@
+# Example: llms.txt index → fetch each linked page's markdown (.md variant).
+id: example-llms-txt
+name: Example (llms.txt)
+strategy: llms_txt
+web:
+  base: https://docs.sglang.io/
+  llms_txt: https://docs.sglang.io/llms.txt
+  include: [https://docs.sglang.io/docs/]
+  max_pages: 400
+  delay: 0.3            # seconds between requests

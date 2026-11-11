@@ -181,3 +181,67 @@ def test_guess_id(full, expected):
 def test_docs_base():
     assert probe_mod._docs_base("https://kserve.github.io/website/docs/intro") == "https://kserve.github.io/website/docs/"
     assert probe_mod._docs_base("https://llm-d.ai/") == "https://llm-d.ai/docs/"
+
+
+# ---------------------------------------------------------------- H4: web strategies (offline)
+from oss_docs_mcp.fetchers.web import split_llms_full  # noqa: E402
+from oss_docs_mcp.pipeline import _AGENT_PREAMBLE  # noqa: E402
+from oss_docs_mcp.models import SourceSpec  # noqa: E402
+
+LLMS_FULL = """# Project
+
+> intro
+
+---
+
+# Home
+
+Source: https://x.dev/docs/
+
+Welcome.
+
+```md
+# Not a page
+Source: https://x.dev/fake
+```
+
+---
+
+# Install
+Source: https://x.dev/docs/install
+
+Run it.
+"""
+
+
+def test_split_llms_full():
+    docs = split_llms_full(LLMS_FULL, "https://x.dev/llms-full.txt")
+    assert [d.url for d in docs] == ["https://x.dev/docs/", "https://x.dev/docs/install"]
+    assert "# Not a page" in docs[0].markdown and "Source:" not in docs[1].markdown
+    assert not docs[0].markdown.rstrip().endswith("---")
+
+
+def test_agent_preamble_stripped():
+    md = "> ## Documentation Index\n> Fetch the complete documentation index at: https://x/llms.txt\n> Use it.\n\n# Quickstart\n"
+    assert _AGENT_PREAMBLE.sub("", md, count=1).startswith("# Quickstart")
+
+
+def test_strategy_validation():
+    with pytest.raises(ValueError):
+        SourceSpec.model_validate({"id": "a", "name": "a", "strategy": "llms_txt", "web": {"base": "https://a/"}})
+    with pytest.raises(ValueError):
+        SourceSpec.model_validate({"id": "a", "name": "a", "strategy": "git"})
+    ok = SourceSpec.model_validate({"id": "a", "name": "a", "strategy": "crawl", "web": {"base": "https://a/"}})
+    assert ok.origin == "https://a/"
+
+
+def test_permalink_anchors_removed():
+    out = markdown.clean("### User Personas[ ](https://www.kubeflow.org/docs/x/#user-personas)\n\ntext [¶](#a) [real](https://r)")
+    assert out.startswith("### User Personas\n") and "[real](https://r)" in out and "¶" not in out
+
+
+def test_example_manifests_validate():
+    from oss_docs_mcp.config import REPO_ROOT
+
+    specs = load_sources(REPO_ROOT / "docs" / "examples")
+    assert {s.strategy for s in specs.values()} == {"llms_full", "llms_txt", "crawl"}

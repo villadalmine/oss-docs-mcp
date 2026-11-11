@@ -1,0 +1,12 @@
+# Example: a site WITHOUT a usable git source that publishes llms-full.txt.
+# Copy to sources/<id>.yaml (id must match the file name). Latest only: version "latest",
+# commit_sha = content digest, re-fetched on every `oss-docs sync`.
+id: example-llms-full
+name: Example (llms-full.txt)
+license: unknown
+categories: []
+strategy: llms_full
+web:
+  base: https://theagentrouter.ai/
+  llms_full: https://theagentrouter.ai/llms-full.txt   # pages split on "# Title" + "Source: <url>"
+  include: [https://theagentrouter.ai/docs/]          # drop blog etc.

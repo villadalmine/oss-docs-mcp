@@ -40,11 +40,17 @@ web search. Each milestone ends with something runnable and verified.
 - Moved to H4: `llms_txt` strategy (no current project needs it: all have a git source)
 - Known gap: `{{< github url=… >}}` remote includes inside code blocks are left as-is (they show the file URL)
 
-## H4 — Non-git sources (only when there is no source repo)
-- [ ] `llms_txt` strategy: llms-full.txt (split by page) or llms.txt (fetch linked .md)
-- [ ] `crawl` strategy with **crawl4ai** as an optional extra (`uv sync --extra crawl`)
-- [ ] Respect robots.txt, rate limit, cache by ETag; version = crawl date
-- [ ] Same chunk/metadata contract as git sources
+## H4 — Non-git sources (only when there is no source repo) ✅
+- [x] `strategy: llms_full`: split llms-full.txt on `# Title` + `Source: <url>` (fence-aware)
+- [x] `strategy: llms_txt`: fetch each linked page's `.md` variant (strips Mintlify agent preamble)
+- [x] `strategy: crawl`: **crawl4ai** over the sitemap, optional extra (`uv sync --extra crawl`)
+- [x] Politeness: robots.txt, per-request delay, identifying User-Agent, include/exclude prefixes
+- [x] Same chunk/metadata contract; version = `latest` snapshot (digest as commit, fetch time as date)
+- [x] `probe` drafts manifests for these strategies too; examples in `docs/examples/`
+- Verified live: Agent Router llms-full (52 pages), SGLang llms.txt (15 pages), Kubeflow crawl
+  (crawl4ai 0.9.5 + Chromium headless): searchable, incremental resync = unchanged.
+- Lesson: crawl output needs cleanup (permalink `[ ](url)` anchors, "Page | Site" titles) and
+  still loses tabs/collapsed code → git stays first choice.
 
 ## H5 — Freshness as code
 - [ ] GitHub Action: weekly `oss-docs sync`, detect new releases, open a PR when manifests

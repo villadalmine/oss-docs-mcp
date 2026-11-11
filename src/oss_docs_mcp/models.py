@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class GitSpec(BaseModel):
@@ -75,6 +75,19 @@ class HugoSpec(BaseModel):
     )
 
 
+class WebSpec(BaseModel):
+    """Non-git sources (H4). Latest only: version = snapshot, refreshed on every sync."""
+
+    base: str = Field(description="Site root, e.g. https://docs.example.io/ (robots.txt, same-host filter)")
+    llms_full: str | None = Field(None, description="URL of llms-full.txt (strategy llms_full)")
+    llms_txt: str | None = Field(None, description="URL of llms.txt (strategy llms_txt)")
+    sitemap: str | None = Field(None, description="Sitemap URL (strategy crawl; default <base>/sitemap.xml)")
+    include: list[str] = Field(default_factory=list, description="Keep only URLs with these prefixes")
+    exclude: list[str] = Field(default_factory=list, description="Drop URLs with these prefixes")
+    max_pages: int = Field(500, ge=1)
+    delay: float = Field(0.5, ge=0, description="Seconds between requests (politeness)")
+
+
 class SourceSpec(BaseModel):
     id: str = Field(pattern=r"^[a-z0-9][a-z0-9-]*$")
     name: str
@@ -82,11 +95,29 @@ class SourceSpec(BaseModel):
     homepage: str = ""
     license: str = "unknown"
     categories: list[str] = Field(default_factory=list)
-    strategy: Literal["git"] = "git"
-    git: GitSpec
+    strategy: Literal["git", "llms_full", "llms_txt", "crawl"] = "git"
+    git: GitSpec | None = None
+    web: WebSpec | None = None
     versions: VersionSpec = Field(default_factory=VersionSpec)
-    url: UrlSpec
+    url: UrlSpec | None = None
     hugo: HugoSpec | None = None
+
+    @model_validator(mode="after")
+    def _check_strategy(self) -> "SourceSpec":
+        if self.strategy == "git":
+            if not (self.git and self.url):
+                raise ValueError("strategy git needs `git` and `url` blocks")
+        else:
+            if not self.web:
+                raise ValueError(f"strategy {self.strategy} needs a `web` block")
+            need = {"llms_full": self.web.llms_full, "llms_txt": self.web.llms_txt}.get(self.strategy, "ok")
+            if not need:
+                raise ValueError(f"strategy {self.strategy} needs web.{self.strategy}")
+        return self
+
+    @property
+    def origin(self) -> str:
+        return self.git.web_url if self.git else self.web.base  # type: ignore[union-attr]
 
 
 @dataclass
