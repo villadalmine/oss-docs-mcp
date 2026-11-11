@@ -245,3 +245,67 @@ def test_example_manifests_validate():
 
     specs = load_sources(REPO_ROOT / "docs" / "examples")
     assert {s.strategy for s in specs.values()} == {"llms_full", "llms_txt", "crawl"}
+
+
+# ---------------------------------------------------------------- H5: whats_new diff
+from oss_docs_mcp.models import Chunk, Page  # noqa: E402
+
+
+def _page(key, title, body):
+    p = Page(path=key, url=f"https://d/{key}", source_url="s", title=title, description="",
+             content_hash=str(hash(body)), norm_hash=str(hash(re.sub(r"\d+\.\d+\.\d+", "V", body))), key=key)
+    p.chunks = [Chunk(0, title, "", body)]
+    return p
+
+
+import re  # noqa: E402
+
+
+def test_diff_added_removed_moved_changed_bumped(tmp_path):
+    st = Store(tmp_path / "d.db")
+    spec = load_sources()["kserve"].model_copy(update={"id": "demo"})
+    st.upsert_project(spec)
+    old = [_page("a", "Same", "x"), _page("b", "Edited", "v1"), _page("c", "Bump", "chart 1.0.0"),
+           _page("old/m", "Moved", "m"), _page("gone", "Gone", "g")]
+    new = [_page("a", "Same", "x"), _page("b", "Edited", "v2"), _page("c", "Bump", "chart 1.1.0"),
+           _page("new/m", "Moved", "m"), _page("fresh", "Fresh", "f")]
+    for v, pages, latest in (("1.0", old, False), ("1.1", new, True)):
+        ds = DocSet("demo", v, "release", latest, tmp_path, ["docs"], v, "a" * 40, "2026-01-01", "https://d/")
+        st.replace_version(ds, pages, v)
+    d = st.diff("demo", "1.0", "1.1")
+    assert [r["title"] for r in d["added"]] == ["Fresh"] and [r["title"] for r in d["removed"]] == ["Gone"]
+    assert [m[1]["title"] for m in d["moved"]] == ["Moved"]
+    assert [r["title"] for r in d["changed"]] == ["Edited"]
+    assert [r["title"] for r in d["version_bump_only"]] == ["Bump"]
+    assert "1.0 → 1.1" in render.whats_new(st, "demo", None, None)
+
+
+# ---------------------------------------------------------------- H5: pull (mocked GitHub)
+import gzip  # noqa: E402
+
+import httpx  # noqa: E402
+
+from oss_docs_mcp.release import pull_index  # noqa: E402
+
+
+def test_pull_index_installs_verified_db(tmp_path):
+    src = Store(tmp_path / "src.db")
+    spec = load_sources()["kserve"].model_copy(update={"id": "demo"})
+    src.upsert_project(spec)
+    ds = DocSet("demo", "1.0", "release", True, tmp_path, ["docs"], "1.0", "a" * 40, "2026-01-01", "https://d/")
+    src.replace_version(ds, [_page("a", "A", "hello world")], "h")
+    blob = gzip.compress((tmp_path / "src.db").read_bytes())
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        if req.url.path.endswith("/releases"):
+            return httpx.Response(200, json=[
+                {"tag_name": "v0.1.0", "assets": []},
+                {"tag_name": "index-20261111", "assets": [
+                    {"name": "oss_docs.db.gz", "browser_download_url": "https://dl/oss_docs.db.gz"}]},
+            ])
+        return httpx.Response(200, content=blob)
+
+    dest = tmp_path / "out" / "oss_docs.db"
+    with httpx.Client(transport=httpx.MockTransport(handler)) as c:
+        assert pull_index(c, "o/r", dest) == "index-20261111"
+    assert Store(dest).stats()["chunks"] == 1

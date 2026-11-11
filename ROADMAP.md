@@ -52,12 +52,18 @@ web search. Each milestone ends with something runnable and verified.
 - Lesson: crawl output needs cleanup (permalink `[ ](url)` anchors, "Page | Site" titles) and
   still loses tabs/collapsed code → git stays first choice.
 
-## H5 — Freshness as code
-- [ ] GitHub Action: weekly `oss-docs sync`, detect new releases, open a PR when manifests
-      need attention (e.g. `keep` window moved)
-- [ ] Publish the DB as a release asset (`oss_docs-YYYYMMDD.db`) + `oss-docs pull` to fetch it
-- [ ] `whats_new(project, from, to)` tool: pages added/removed/changed between versions
-- [ ] Ingest release notes / CHANGELOG per tag
+## H5 — Freshness as code ✅
+- [x] `whats_new` MCP tool + `oss-docs whats-new`: pages added / removed / **moved** (same title,
+      new path) / changed, with pure version-string bumps (`v1.6.0`→`v1.7.0`, `/latest/`) separated
+      out via a version-masked hash. Default: previous release → latest.
+      e.g. llm-d 0.10→1.0: +62 −24 >28 moved ~36 changed; KServe 0.20→0.21: +12 ~13 (8 bump-only)
+- [x] Schema v2 (`page_key`, `norm_hash`) with in-place migration (`sync --force` to fill)
+- [x] `.github/workflows/ci.yml` (tests) and `sync-index.yml` (weekly sync → tests → MCP smoke →
+      publish `oss_docs.db.gz` as `index-YYYYMMDD` release; ~19 MB for 6 projects). actionlint clean.
+- [x] `oss-docs pull`: newest `index-*` release → gunzip → integrity check → atomic install (+ .bak)
+- [x] 29 offline tests (diff + mocked pull)
+- Pending GitHub repo: workflows and `pull` run for real once the repo is pushed
+- [ ] Release notes / CHANGELOG per tag (moved to H7 backlog)
 
 ## H6 — Integration
 - [ ] rag-tutor gateway: Tri-MCP → Quad-MCP (books + k8s docs + certs + oss docs)

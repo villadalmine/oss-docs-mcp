@@ -77,6 +77,13 @@ def outline(project: str, page: str, version: str = typer.Option(None, "-v")) ->
     print(render.outline(Store(), project, page, version))
 
 
+@app.command("whats-new")
+def whats_new(project: str, old: str = typer.Option(None, "--from"), new: str = typer.Option(None, "--to"),
+              limit: int = typer.Option(15, "-n")) -> None:
+    """Pages added/removed/changed between two versions (default: previous → latest release)."""
+    print(render.whats_new(Store(), project, old, new, limit))
+
+
 @app.command()
 def projects() -> None:
     """List indexed projects."""
@@ -125,6 +132,21 @@ def probe(
         else:
             path.write_text(text)
             con.print(f"[green]wrote {path}[/green] → review it, then `oss-docs sync {best.spec['id']}`")
+
+
+@app.command()
+def pull(repo: str = typer.Option(None, help="owner/repo publishing index-* releases"),
+         tag: str = typer.Option(None, help="specific release tag (default: newest index-*)")) -> None:
+    """Download the pre-built index from GitHub Releases instead of syncing locally."""
+    import httpx
+
+    from oss_docs_mcp import config
+    from oss_docs_mcp.release import DEFAULT_REPO, pull_index
+
+    with httpx.Client(headers={"User-Agent": "oss-docs-mcp"}, timeout=120) as c:
+        got = pull_index(c, repo or DEFAULT_REPO, config.db_path(), tag)
+    con.print(f"[green]installed {got}[/green] → {config.db_path()}")
+    con.print(Store().stats())
 
 
 @app.command()

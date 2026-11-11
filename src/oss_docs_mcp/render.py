@@ -81,3 +81,33 @@ def outline(store: Store, project: str, page: str, version: str | None) -> str:
         lines.append(f"[{c['id']}] {c['heading']} (~{c['tokens']} tok)")
     lines.append(f"total ~{total} tok")
     return "\n".join(lines)
+
+
+def whats_new(store: Store, project: str, old: str | None, new: str | None, limit: int = 15) -> str:
+    rows = store.versions(project)
+    if not rows:
+        return f"Unknown or unsynced project '{project}'."
+    releases = [r["version"] for r in rows if r["kind"] == "release"]
+    new_v = store.resolve_version(project, new)
+    if old:
+        old_v = store.resolve_version(project, old)
+    else:  # default: previous release before `new`
+        older = releases[releases.index(new_v) + 1:] if new_v in releases else releases[1:]
+        old_v = older[0] if older else None
+    if not old_v or not new_v or old_v == new_v:
+        return f"Need two different indexed versions of {project}; have: {', '.join(r['version'] for r in rows)}"
+    d = store.diff(project, old_v, new_v)
+    out = [f"{project}: {old_v} → {new_v} · +{len(d['added'])} added, -{len(d['removed'])} removed, "
+           f">{len(d['moved'])} moved, ~{len(d['changed'])} changed, "
+           f"{len(d['version_bump_only'])} only version strings, {len(d['unchanged'])} unchanged pages"]
+    for kind, sign in (("added", "+"), ("removed", "-"), ("moved", ">"), ("changed", "~")):
+        items = d[kind]
+        for r in items[:limit]:
+            if kind == "moved":
+                out.append(f"> {r[1]['title']} — {r[0]['url']} → {r[1]['url']}")
+            else:
+                out.append(f"{sign} {r['title']} — {r['url']}")
+        if len(items) > limit:
+            out.append(f"  … {len(items) - limit} more {kind}")
+    out.append("→ search_docs(query, project, version=...) to read specifics.")
+    return "\n".join(out)

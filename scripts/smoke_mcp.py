@@ -29,7 +29,7 @@ async def main() -> int:
         print(body[:600], "…\n")
         print(text(await s.call_tool("get_page_outline", {"project": "llm-d", "page": "pd-disaggregation"}))[:500], "\n")
         print(text(await s.call_tool("list_versions", {"project": "llm-d"})))
-        ok = len(tools) == 5 and ids and "<doc id=" in body
+        ok = len(tools) == 6 and ids and "<doc id=" in body
     print("\nSMOKE", "OK" if ok else "FAILED")
     return 0 if ok else 1
 

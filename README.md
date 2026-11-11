@@ -14,8 +14,8 @@ It is project-agnostic: **adding a project = adding one YAML file** in [`sources
 |---|---|
 | Projects | KServe (0.19–0.21, next) · llm-d (0.9–1.0) · SGLang (v0.5.22, v0.5.23, next) · agentgateway (1.6.x, 1.7.x, main) · Agent Router / ex Envoy AI Gateway (1.0–1.2, next) · Kubeflow (master) |
 | Index | SQLite FTS5 (BM25), single file (~90 MB for 6 projects / 18 versions), no GPU, no server |
-| Freshness | `oss-docs sync` (sparse git, ~5 s when nothing changed) |
-| Tools | `list_projects`, `list_versions`, `search_docs`, `read_chunks`, `get_page_outline` |
+| Freshness | `oss-docs sync` (sparse git, ~5 s when nothing changed) or `oss-docs pull` (weekly pre-built index, ~19 MB gz) |
+| Tools | `list_projects`, `list_versions`, `search_docs`, `read_chunks`, `get_page_outline`, `whats_new` |
 
 Sibling of [`k8s-docs-mcp`](https://github.com/villadalmine/k8s-docs-mcp) (Kubernetes docs and
 canonical manifests), [`study-cybercirujas`](https://github.com/villadalmine/study-cybercirujas)
@@ -31,6 +31,8 @@ uv run oss-docs search "prefill decode disaggregation" -p llm-d
 uv run oss-docs read 30150         # full chunk with citation
 uv run oss-docs outline kserve autoscaling -v 0.20
 uv run oss-docs probe https://docs.example.io/   # which strategy fits a new site? drafts the YAML
+uv run oss-docs whats-new llm-d                  # pages added/removed/moved/changed 0.10 → 1.0
+uv run oss-docs pull                             # or: download the weekly pre-built index
 uv run pytest -q                   # offline tests
 uv run python scripts/smoke_mcp.py # end-to-end over MCP stdio
 ```
@@ -74,6 +76,7 @@ search_docs("LLMInferenceService scheduler", project="kserve")
 read_chunks([26253])            → full section + url + source pinned to commit
 get_page_outline("kserve", "llmisvc-configuration")  → navigate long pages by section
 search_docs(..., version="0.19") → answer for the release the user actually runs
+whats_new("kserve")             → what changed 0.20 → 0.21 (upgrade planning)
 ```
 
 Measured (`scripts/token_benchmark.py`, search + read top-2, tokens ≈ chars/4):

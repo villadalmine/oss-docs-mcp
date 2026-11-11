@@ -156,7 +156,14 @@ def parse_page(ds: DocSet, spec: SourceSpec, root: str, rel: str, f: Path) -> Pa
         url_rel = repo_path[len(croot):] if repo_path.startswith(croot) else rel
     url = urls.join(ds.url_prefix, urls.route(url_rel, spec.url.style, meta), spec.url.style)
     fallback = Path(rel).stem.replace("-", " ").replace("_", " ").title()
-    return build_page(meta, body, repo_path, url, f"{spec.git.web_url}/blob/{ds.commit_sha}/{repo_path}", fallback)
+    page = build_page(meta, body, repo_path, url, f"{spec.git.web_url}/blob/{ds.commit_sha}/{repo_path}", fallback)
+    if page:
+        page.key = f"{ds.roots.index(root)}:{rel}"
+    return page
+
+
+# v1.6.0, 0.21, 1.7.x, v0.0.0-latest-dev, /latest/, /main/ … → "V"
+_VERSIONISH = re.compile(r"\bv?\d+\.\d+(?:\.\d+|\.x)?(?:-[\w.]+)?\b|(?<=/)(?:latest|main|next|dev)(?=/)")
 
 
 def build_page(meta: dict, body: str, path: str, url: str, source_url: str, fallback_title: str) -> Page | None:
@@ -169,6 +176,7 @@ def build_page(meta: dict, body: str, path: str, url: str, source_url: str, fall
         title=title,
         description=str(meta.get("description") or meta.get("summary") or "")[:500],
         content_hash=hashlib.sha256(body.encode()).hexdigest()[:16],
+        norm_hash=hashlib.sha256(_VERSIONISH.sub("V", body).encode()).hexdigest()[:16],
     )
     page.chunks = markdown.chunk(body, title)
     return page if page.chunks else None

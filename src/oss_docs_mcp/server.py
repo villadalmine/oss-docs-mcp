@@ -21,6 +21,7 @@ Token-saving workflow:
 1. search_docs(query, project?) returns ranked pointers [chunk_id] with short snippets.
 2. read_chunks([ids]) only for the hits you need (respects max_tokens).
 3. get_page_outline to navigate a long page by section instead of reading it whole.
+4. whats_new(project, old, new) to see which pages changed between releases (upgrades).
 Default version is the latest release; pass version="0.20" (or "next") to pin one.
 Always cite the returned url and the version.
 """
@@ -81,6 +82,19 @@ def read_chunks(ids: list[int], max_tokens: int = 3000) -> str:
         max_tokens: approximate budget; chunks beyond it are listed but not returned.
     """
     return render.chunks(store(), ids, max(200, min(max_tokens, _cap("OSS_DOCS_MAX_READ_TOKENS", 20000))))
+
+
+@mcp.tool()
+def whats_new(project: str, old_version: str | None = None, new_version: str | None = None, limit: int = 15) -> str:
+    """Docs pages added / removed / changed between two indexed versions (upgrade planning).
+
+    Args:
+        project: project id.
+        old_version: older version (default: the release before new_version).
+        new_version: newer version (default: latest release). Use 'next' / 'main' for unreleased docs.
+        limit: max pages listed per category.
+    """
+    return render.whats_new(store(), project, old_version, new_version, max(1, min(limit, 50)))
 
 
 @mcp.tool()

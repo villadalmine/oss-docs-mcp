@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections import Counter
 import sqlite3
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -14,7 +15,7 @@ from typing import Iterator
 from oss_docs_mcp import config
 from oss_docs_mcp.models import DocSet, Page, SourceSpec
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
@@ -30,7 +31,7 @@ CREATE TABLE IF NOT EXISTS versions (
 );
 CREATE TABLE IF NOT EXISTS pages (
     id INTEGER PRIMARY KEY, project TEXT, version TEXT, path TEXT, url TEXT, source_url TEXT,
-    title TEXT, description TEXT, content_hash TEXT,
+    title TEXT, description TEXT, content_hash TEXT, page_key TEXT, norm_hash TEXT,
     UNIQUE (project, version, path)
 );
 CREATE TABLE IF NOT EXISTS chunks (
@@ -75,6 +76,10 @@ class Store:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.conn() as c:
             c.executescript(_SCHEMA)
+            cols = {r[1] for r in c.execute("PRAGMA table_info(pages)")}
+            for col in ("page_key", "norm_hash"):  # v1 → v2 (run `oss-docs sync --force` to fill them)
+                if col not in cols:
+                    c.execute(f"ALTER TABLE pages ADD COLUMN {col} TEXT")
             c.execute("INSERT OR REPLACE INTO meta VALUES ('schema_version', ?)", (str(SCHEMA_VERSION),))
 
     @contextmanager
@@ -111,9 +116,10 @@ class Store:
             n_chunks = tokens = 0
             for p in pages:
                 cur = c.execute(
-                    "INSERT INTO pages (project, version, path, url, source_url, title, description, content_hash)"
-                    " VALUES (?,?,?,?,?,?,?,?)",
-                    (ds.project, ds.version, p.path, p.url, p.source_url, p.title, p.description, p.content_hash),
+                    "INSERT INTO pages (project, version, path, url, source_url, title, description, content_hash,"
+                    " page_key, norm_hash) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                    (ds.project, ds.version, p.path, p.url, p.source_url, p.title, p.description, p.content_hash,
+                     p.key or p.path, p.norm_hash or p.content_hash),
                 )
                 c.executemany(
                     "INSERT INTO chunks (page_id, project, version, ord, title, heading, anchor, content, tokens)"
@@ -289,3 +295,38 @@ class Store:
                 " (SELECT coalesce(sum(tokens),0) FROM chunks) tokens"
             ).fetchone()
         return dict(row) | {"db_bytes": self.path.stat().st_size}
+
+    # ------------------------------------------------------------- diffs (H5)
+    def diff(self, project: str, old: str, new: str) -> dict[str, list]:
+        """Pages added / removed / moved / changed between two versions (matched by page_key, then title)."""
+        with self.conn() as c:
+            rows = {
+                v: {r["page_key"]: r for r in c.execute(
+                    "SELECT page_key, title, url, content_hash, norm_hash FROM pages WHERE project=? AND version=?",
+                    (project, v))}
+                for v in (old, new)
+            }
+        a, b = rows[old], rows[new]
+        added = {k: b[k] for k in b.keys() - a.keys()}
+        removed = {k: a[k] for k in a.keys() - b.keys()}
+        # moved = same title (unique on both sides) under a different path
+        by_title_rm = Counter(r["title"] for r in removed.values())
+        by_title_add = Counter(r["title"] for r in added.values())
+        moved = []
+        for ka, ra in list(added.items()):
+            if by_title_add[ra["title"]] != 1 or by_title_rm[ra["title"]] != 1:
+                continue
+            kr = next(k for k, r in removed.items() if r["title"] == ra["title"])
+            moved.append((removed.pop(kr), added.pop(ka)))
+        common = a.keys() & b.keys()
+        changed = [b[k] for k in common if (a[k]["norm_hash"] or a[k]["content_hash"]) != (b[k]["norm_hash"] or b[k]["content_hash"])]
+        bumped = [b[k] for k in common if a[k]["content_hash"] != b[k]["content_hash"] and b[k] not in changed]
+        key = lambda r: r["url"]  # noqa: E731
+        return {
+            "added": sorted(added.values(), key=key),
+            "removed": sorted(removed.values(), key=key),
+            "moved": sorted(moved, key=lambda p: p[1]["url"]),
+            "changed": sorted(changed, key=key),
+            "version_bump_only": sorted(bumped, key=key),
+            "unchanged": [b[k] for k in common if a[k]["content_hash"] == b[k]["content_hash"]],
+        }

@@ -158,3 +158,5 @@ class Page:
     description: str
     content_hash: str
     chunks: list[Chunk] = field(default_factory=list)
+    norm_hash: str = ""  # hash with version strings masked (diffs ignore pure version bumps)
+    key: str = ""  # version-independent identity ("<root index>:<path in root>") for diffs
