@@ -62,6 +62,7 @@ uv run oss-docs-mcp --transport streamable-http --host 0.0.0.0 --port 8765   # โ
 
 Step-by-step for **Claude Code, Antigravity / `agy` and Open WebUI with a local LLM** (both verified
 end to end): [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
+Server deployment with systemd + Open WebUI configured as code (and small-model lessons): [docs/DEPLOY-SERVER.md](docs/DEPLOY-SERVER.md).
 
 Containers: `podman compose -f deploy/compose.yaml up -d` (oss-docs + Open WebUI). rag-tutor uses
 this index as its 4th MCP source (see INTEGRATIONS ยง5).

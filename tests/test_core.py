@@ -126,6 +126,11 @@ def test_store_roundtrip_and_version_filter(tmp_path):
     hit = st.search("scaledobjects", project="demo")[0]
     out = render.chunks(st, [hit.chunk_id], 2000)
     assert "source: https://github.com/kserve/website/blob/" in out and "version=1.1" in out
+    # small models guess versions / ids: fall back to latest with a note instead of an empty answer
+    guessed = render.search(st, "scaledobjects", "demo", "0.20", 3)
+    assert "version '0.20' is not indexed" in guessed and "demo@1.1" in guessed and "hits" in guessed
+    assert "Unknown project 'nope'" in render.search(st, "x", "nope", None, 3)
+    assert "[brackets]" in render.chunks(st, [999999], 500)
     assert st.prune_versions("demo", {"1.1"}) == ["1.0"]
     assert render.versions(st, "demo").count("release") == 1
 

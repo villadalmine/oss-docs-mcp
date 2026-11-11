@@ -65,10 +65,11 @@ def search_docs(query: str, project: str | None = None, version: str | None = No
     """Keyword (BM25) search over official docs. Returns compact pointers, not full text.
 
     Args:
-        query: keywords, e.g. 'InferenceService autoscaling KEDA' or 'prefix cache aware routing'.
-        project: restrict to one project id (recommended). Omit to search the latest docs of all projects.
-        version: release to search (default latest), e.g. '0.20', 'v1.0', 'next'.
-        limit: max hits (default 5, max 20).
+        query: English keywords, e.g. 'InferenceService autoscaling' or 'prefix cache aware routing'.
+        project: restrict to one project id from list_projects (recommended). Omit to search the latest docs of all projects.
+        version: ONLY if the user asked for a specific release; omit it otherwise (= latest).
+            Unknown versions fall back to latest with a note.
+        limit: max hits (default 5).
     """
     return render.search(store(), query, project, version, max(1, min(limit, _cap("OSS_DOCS_MAX_HITS", 20))))
 
@@ -78,7 +79,7 @@ def read_chunks(ids: list[int], max_tokens: int = 3000) -> str:
     """Return the full text of selected chunks (from search_docs / get_page_outline) with citations.
 
     Args:
-        ids: chunk ids, in the order you want them.
+        ids: chunk ids exactly as shown in [brackets] by search_docs / get_page_outline (never invent ids).
         max_tokens: approximate budget; chunks beyond it are listed but not returned.
     """
     return render.chunks(store(), ids, max(200, min(max_tokens, _cap("OSS_DOCS_MAX_READ_TOKENS", 20000))))

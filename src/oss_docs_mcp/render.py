@@ -36,11 +36,22 @@ def versions(store: Store, project: str) -> str:
 
 
 def search(store: Store, query: str, project: str | None, version: str | None, limit: int) -> str:
+    note = ""
+    if project:
+        rows = store.versions(project)
+        if not rows:
+            known = ", ".join(r["id"] for r in store.projects())
+            return f"Unknown project '{project}'. Indexed project ids: {known}."
+        if version and not store.resolve_version(project, version):
+            # small models often guess a version: fall back to latest instead of returning nothing
+            note = (f"(version '{version}' is not indexed for {project}; searched the latest instead. "
+                    f"Indexed: {', '.join(r['version'] for r in rows)})\n")
+            version = None
     hits = store.search(query, project=project, version=version, limit=limit)
     scope = f"{project}@{store.resolve_version(project, version)}" if project else "all projects (latest)"
     if not hits:
-        return f"No results for '{query}' in {scope}. Try fewer/other keywords or list_projects()."
-    out = [f"{len(hits)} hits for '{query}' in {scope}:"]
+        return f"{note}No results for '{query}' in {scope}. Try fewer/other keywords or list_projects()."
+    out = [f"{note}{len(hits)} hits for '{query}' in {scope}:"]
     for h in hits:
         out.append(f"[{h.chunk_id}] {h.project}@{h.version} · {h.heading} (~{h.tokens} tok)\n  {h.url}\n  {h.snippet}")
     out.append("→ read_chunks([ids]) for full text; get_page_outline for the page structure.")
@@ -50,7 +61,7 @@ def search(store: Store, query: str, project: str | None, version: str | None, l
 def chunks(store: Store, ids: list[int], max_tokens: int) -> str:
     rows = store.chunks_by_id(ids)
     if not rows:
-        return "No chunks with those ids."
+        return "No chunks with those ids. Use the ids shown in [brackets] by search_docs (call it first)."
     out, used, skipped = [], 0, []
     for r in rows:
         if out and used + r["tokens"] > max_tokens:
