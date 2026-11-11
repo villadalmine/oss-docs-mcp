@@ -1,0 +1,35 @@
+[project]
+name = "oss-docs-mcp"
+version = "0.1.0"
+description = "Versioned, token-thrifty MCP + RAG over the official docs of open-source AI-infra / Kubernetes projects."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+keywords = ["mcp", "rag", "documentation", "kubernetes", "ai-infra", "llm"]
+authors = [
+    { name = "ITRestauracion", email = "rino@villadalmine.club" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.28",
+    "mcp>=2.3.0",
+    "pydantic>=2.10",
+    "pyyaml>=6",
+    "rich>=13",
+    "typer>=0.15",
+]
+
+[project.scripts]
+oss-docs = "oss_docs_mcp.cli:app"
+oss-docs-mcp = "oss_docs_mcp.server:main"
+
+[build-system]
+requires = ["uv_build>=0.13.4,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

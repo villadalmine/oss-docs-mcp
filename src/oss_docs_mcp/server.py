@@ -1,0 +1,118 @@
+"""MCP server: versioned, citation-first docs retrieval with progressive disclosure.
+
+Typical agent flow (cheap → expensive):
+    list_projects → search_docs (pointers + snippets) → read_chunks (only what is needed)
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+
+from mcp.server.mcpserver import MCPServer
+
+from oss_docs_mcp import render
+from oss_docs_mcp.store import Store
+
+INSTRUCTIONS = """\
+Authoritative, version-pinned documentation of open-source AI-infra / Kubernetes projects
+(KServe, llm-d, ...), synced from the projects' own git repos. Prefer this over web search.
+Token-saving workflow:
+1. search_docs(query, project?) returns ranked pointers [chunk_id] with short snippets.
+2. read_chunks([ids]) only for the hits you need (respects max_tokens).
+3. get_page_outline to navigate a long page by section instead of reading it whole.
+Default version is the latest release; pass version="0.20" (or "next") to pin one.
+Always cite the returned url and the version.
+"""
+
+mcp = MCPServer("oss-docs-mcp", instructions=INSTRUCTIONS)
+
+
+def _cap(name: str, default: int) -> int:
+    """Hard caps (env or CLI flags). Lower them for small-context local models (e.g. 8k Ollama)."""
+    return int(os.environ.get(name, default))
+
+
+_store: Store | None = None
+
+
+def store() -> Store:
+    global _store
+    if _store is None:
+        _store = Store()
+    return _store
+
+
+@mcp.tool()
+def list_projects() -> str:
+    """List indexed projects with their latest version, indexed versions and categories."""
+    return render.projects(store())
+
+
+@mcp.tool()
+def list_versions(project: str) -> str:
+    """List indexed versions of a project with commit, date and size.
+
+    Args:
+        project: project id from list_projects (e.g. 'kserve', 'llm-d').
+    """
+    return render.versions(store(), project)
+
+
+@mcp.tool()
+def search_docs(query: str, project: str | None = None, version: str | None = None, limit: int = 5) -> str:
+    """Keyword (BM25) search over official docs. Returns compact pointers, not full text.
+
+    Args:
+        query: keywords, e.g. 'InferenceService autoscaling KEDA' or 'prefix cache aware routing'.
+        project: restrict to one project id (recommended). Omit to search the latest docs of all projects.
+        version: release to search (default latest), e.g. '0.20', 'v1.0', 'next'.
+        limit: max hits (default 5, max 20).
+    """
+    return render.search(store(), query, project, version, max(1, min(limit, _cap("OSS_DOCS_MAX_HITS", 20))))
+
+
+@mcp.tool()
+def read_chunks(ids: list[int], max_tokens: int = 3000) -> str:
+    """Return the full text of selected chunks (from search_docs / get_page_outline) with citations.
+
+    Args:
+        ids: chunk ids, in the order you want them.
+        max_tokens: approximate budget; chunks beyond it are listed but not returned.
+    """
+    return render.chunks(store(), ids, max(200, min(max_tokens, _cap("OSS_DOCS_MAX_READ_TOKENS", 20000))))
+
+
+@mcp.tool()
+def get_page_outline(project: str, page: str, version: str | None = None) -> str:
+    """Section outline of one doc page: chunk ids, headings and token sizes.
+
+    Args:
+        project: project id.
+        page: repo path, URL, or part of it / of the title (e.g. 'autoscaling').
+        version: default latest.
+    """
+    return render.outline(store(), project, page, version)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(prog="oss-docs-mcp")
+    ap.add_argument("--transport", choices=["stdio", "streamable-http"], default="stdio")
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--max-hits", type=int, help="cap for search_docs limit (env OSS_DOCS_MAX_HITS, default 20)")
+    ap.add_argument("--max-read-tokens", type=int,
+                    help="cap for read_chunks budget (env OSS_DOCS_MAX_READ_TOKENS, default 20000)")
+    a = ap.parse_args()
+    if a.max_hits:
+        os.environ["OSS_DOCS_MAX_HITS"] = str(a.max_hits)
+    if a.max_read_tokens:
+        os.environ["OSS_DOCS_MAX_READ_TOKENS"] = str(a.max_read_tokens)
+    if a.transport == "stdio":
+        mcp.run(transport="stdio")
+    else:
+        mcp.run(transport="streamable-http", host=a.host, port=a.port)
+
+
+if __name__ == "__main__":
+    main()

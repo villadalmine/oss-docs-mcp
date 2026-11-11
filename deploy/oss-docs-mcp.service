@@ -1,0 +1,17 @@
+# systemd --user unit: keeps the HTTP MCP endpoint up for Open WebUI / agentgateway.
+#   cp deploy/oss-docs-mcp.service ~/.config/systemd/user/
+#   # edit WorkingDirectory if the repo lives elsewhere
+#   systemctl --user daemon-reload && systemctl --user enable --now oss-docs-mcp
+#   loginctl enable-linger "$USER"   # keep it running without an open session
+[Unit]
+Description=oss-docs-mcp (streamable HTTP on :8765/mcp)
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/Nextcloud/Repos/oss-docs-mcp
+ExecStart=/usr/bin/env uv run oss-docs-mcp --transport streamable-http --host 0.0.0.0 --port 8765
+Restart=on-failure
+Environment=OSS_DOCS_MAX_READ_TOKENS=4000
+
+[Install]
+WantedBy=default.target

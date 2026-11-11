@@ -1,0 +1,145 @@
+# oss-docs-mcp
+
+**Version-pinned, token-thrifty documentation RAG for open-source AI-infra / Kubernetes projects, served over MCP.**
+
+LLMs answer infra questions from stale, version-mixed training data, and web search burns
+tokens on HTML, navigation and the wrong release. `oss-docs-mcp` indexes each project's
+docs **straight from its own git repository**, keeps the last N releases side by side, and
+gives agents a search → read workflow that returns only the sections they need, with an exact
+citation (`url` + `source` pinned to the commit).
+
+It is project-agnostic: **adding a project = adding one YAML file** in [`sources/`](sources/).
+
+| | |
+|---|---|
+| Projects (H1) | KServe (0.19, 0.20, 0.21, next), llm-d (0.9, 0.10, 1.0) |
+| Index | SQLite FTS5 (BM25), single ~20 MB file, no GPU, no server |
+| Freshness | `oss-docs sync` (sparse git, ~5 s when nothing changed) |
+| Tools | `list_projects`, `list_versions`, `search_docs`, `read_chunks`, `get_page_outline` |
+
+Sibling of [`k8s-docs-mcp`](https://github.com/villadalmine/k8s-docs-mcp) (Kubernetes docs and
+canonical manifests), [`study-cybercirujas`](https://github.com/villadalmine/study-cybercirujas)
+(certification syllabi) and `rag-tutor` (books + GraphRAG). Milestones: [ROADMAP.md](ROADMAP.md).
+
+## Quickstart
+
+```bash
+uv sync
+uv run oss-docs sources            # list manifests
+uv run oss-docs sync               # fetch + index all (first run ~1 min)
+uv run oss-docs search "prefill decode disaggregation" -p llm-d
+uv run oss-docs read 30150         # full chunk with citation
+uv run oss-docs outline kserve autoscaling -v 0.20
+uv run pytest -q                   # offline tests
+uv run python scripts/smoke_mcp.py # end-to-end over MCP stdio
+```
+
+## Connect it
+
+**Claude Code**
+```bash
+claude mcp add -s user oss-docs -- uv --directory /path/to/oss-docs-mcp run oss-docs-mcp
+```
+
+**Antigravity / agy**
+```bash
+agy mcp add oss-docs -- uv --directory /path/to/oss-docs-mcp run oss-docs-mcp
+```
+
+**Claude Desktop / Cursor / any stdio client**
+```json
+{ "mcpServers": { "oss-docs": { "command": "uv",
+  "args": ["--directory", "/path/to/oss-docs-mcp", "run", "oss-docs-mcp"] } } }
+```
+
+**HTTP (Open WebUI ≥ 0.6.31 native MCP, agentgateway, rag-tutor's gateway)**
+```bash
+uv run oss-docs-mcp --transport streamable-http --host 0.0.0.0 --port 8765   # → http://host:8765/mcp
+```
+
+Step-by-step for **Claude Code, Antigravity / `agy` and Open WebUI with a local LLM** (both verified
+end to end): [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
+
+Env vars: `OSS_DOCS_HOME` (data dir, default `./data`), `OSS_DOCS_SOURCES`, `OSS_DOCS_DB`, `OSS_DOCS_MAX_HITS`,
+`OSS_DOCS_MAX_READ_TOKENS` (caps for small-context local models; also `--max-read-tokens`).
+
+## How an agent uses it (cheap → expensive)
+
+```text
+search_docs("LLMInferenceService scheduler", project="kserve")
+  → [26253] kserve@0.21 · LLMInferenceService Configuration Guide › Router Specification › Scheduler Configuration (~560 tok)
+      https://kserve.github.io/website/docs/model-serving/generative-inference/llmisvc/llmisvc-configuration#scheduler-configuration
+      … snippet …
+read_chunks([26253])            → full section + url + source pinned to commit
+get_page_outline("kserve", "llmisvc-configuration")  → navigate long pages by section
+search_docs(..., version="0.19") → answer for the release the user actually runs
+```
+
+Measured (`scripts/token_benchmark.py`, search + read top-2, tokens ≈ chars/4):
+
+| question | oss-docs-mcp | full page (markdown) | live page (HTML) |
+|---|---:|---:|---:|
+| LLMInferenceService scheduler prefix cache routing | 1.7k | 2.1k | 21.4k |
+| autoscaling KEDA ScaledObject | 1.5k | 5.0k | 40.3k |
+| prefill decode disaggregation EPP | 1.4k | 3.6k | 14.2k |
+| precise prefix cache aware routing kv events | 1.4k | 10.7k | 40.8k |
+
+So **10–30× fewer tokens than fetching the page**, 1.2–7.8× fewer than a perfect HTML→markdown
+fetch, and always the right version.
+
+## Adding a project
+
+```yaml
+# sources/<id>.yaml   (id must match the file name)
+id: kserve
+name: KServe
+license: Apache-2.0
+categories: [ai-serving, kubernetes]
+git:
+  repo: https://github.com/kserve/website
+  ref: main
+  docs_dirs: [docs]          # branch / git_tags modes
+  exclude: [reference/controlplane-client/*]
+versions:
+  mode: docusaurus           # docusaurus | git_tags | branch
+  keep: 3                    # releases kept indexed (older ones are pruned)
+  include_current: true      # also index unreleased docs on `ref`
+url:
+  docs_base: https://kserve.github.io/website/docs/
+  style: docusaurus          # docusaurus | hugo | mkdocs | plain
+```
+
+Which mode? See [docs/STRATEGIES.md](docs/STRATEGIES.md). Short version: docs in git with
+`versions.json` → `docusaurus`; docs folder in the code repo, released by tag → `git_tags`;
+single rolling site (e.g. Kubeflow) → `branch`. `oss-docs probe <url>` will suggest it (H3).
+
+## Metadata kept per chunk
+
+`project`, `version`, `kind` (release/current), `is_latest`, `ref`, `commit_sha`, `commit_date`,
+page `path`, public `url` + `#anchor`, `source_url` (GitHub blob at the commit), `title`,
+`description`, heading path, token estimate, page and version content hashes (incremental sync).
+
+> Chunk ids change when a version is re-indexed: treat them as session-scoped handles, and cite
+> the `url` / `source` instead.
+
+## Layout
+
+```text
+sources/                 one YAML per project (the versioned "what")
+src/oss_docs_mcp/
+  fetchers/git.py        shallow + blobless + sparse checkouts, release tags
+  pipeline.py            versions → docsets → parse → incremental (re)index + prune
+  markdown.py            frontmatter, MDX/Docusaurus/Hugo cleanup (fences untouched), chunking
+  urls.py                path → public URL per framework
+  store.py               SQLite FTS5, version-aware search
+  render.py              compact citation-first output (shared by MCP + CLI)
+  server.py / cli.py     MCP server / `oss-docs` CLI
+scripts/                 smoke_mcp.py, token_benchmark.py
+docs/STRATEGIES.md       acquisition strategy ADR + evaluation of scraping tools
+```
+
+## Licensing
+
+Code: Apache-2.0. Indexed docs keep their upstream license (recorded per project); every
+answer carries its source link. Check a project's docs license before redistributing a
+pre-built index.

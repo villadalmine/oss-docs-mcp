@@ -1,0 +1,20 @@
+# llm-d — distributed LLM inference on Kubernetes (vLLM + Gateway API Inference Extension)
+id: llm-d
+name: llm-d
+description: Kubernetes-native distributed inference (prefix-cache aware routing, P/D disaggregation, wide EP) on vLLM.
+homepage: https://llm-d.ai/
+license: Apache-2.0
+categories: [ai-serving, inference-routing, kubernetes]
+strategy: git
+git:
+  # The website repo vendors each release's docs into versioned_docs/ (see its docs-sync.yaml).
+  repo: https://github.com/llm-d/llm-d.github.io
+  ref: main
+versions:
+  mode: docusaurus
+  keep: 3
+  include_current: false  # no docs/ dir: "dev" docs are synced at build time from llm-d/llm-d
+url:
+  docs_base: https://llm-d.ai/docs/
+  style: docusaurus
+  current_path: dev

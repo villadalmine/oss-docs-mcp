@@ -1,0 +1,24 @@
+# KServe — model serving on Kubernetes (predictive + generative / LLMInferenceService)
+id: kserve
+name: KServe
+description: Standardized model inference platform on Kubernetes (InferenceService, LLMInferenceService, InferenceGraph).
+homepage: https://kserve.github.io/website/
+license: Apache-2.0
+categories: [ai-serving, kubernetes, cncf]
+strategy: git
+git:
+  repo: https://github.com/kserve/website
+  ref: main
+  exclude:
+    # auto-generated Python client reference: ~300k tokens/version of getters/setters that
+    # drown BM25 ranking. The CRD reference (reference/crd-api.mdx) stays indexed.
+    - reference/controlplane-client/*
+versions:
+  mode: docusaurus        # versions.json + versioned_docs/version-<v>
+  keep: 3
+  include_current: true   # docs/ on main = unreleased ("next")
+  current_label: next
+url:
+  docs_base: https://kserve.github.io/website/docs/
+  style: docusaurus
+  current_path: next

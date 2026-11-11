@@ -1,0 +1,63 @@
+"""Minimal-bandwidth git access: shallow, blobless, sparse checkouts."""
+
+from __future__ import annotations
+
+import os
+import re
+import subprocess
+from pathlib import Path
+
+
+class GitError(RuntimeError):
+    pass
+
+
+def _git(*args: str, cwd: Path | None = None) -> str:
+    proc = subprocess.run(
+        ["git", *args],
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+    )
+    if proc.returncode != 0:
+        raise GitError(f"git {' '.join(args)}: {proc.stderr.strip()}")
+    return proc.stdout.strip()
+
+
+def checkout(repo: str, ref: str, dest: Path) -> str:
+    """Clone (or update) `repo` at `ref` (branch or tag) into `dest` with only root files.
+
+    Returns the commit SHA. Call `set_sparse` afterwards to materialise dirs.
+    """
+    if not (dest / ".git").exists():
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        _git("clone", "--quiet", "--depth=1", "--filter=blob:none", "--sparse", "--branch", ref, repo, str(dest))
+    else:
+        _git("fetch", "--quiet", "--depth=1", "origin", ref, cwd=dest)
+        _git("checkout", "--quiet", "--force", "FETCH_HEAD", cwd=dest)
+    return head(dest)
+
+
+def set_sparse(dest: Path, paths: list[str]) -> None:
+    _git("sparse-checkout", "set", *paths, cwd=dest)
+
+
+def head(dest: Path) -> str:
+    return _git("rev-parse", "HEAD", cwd=dest)
+
+
+def commit_date(dest: Path) -> str:
+    return _git("log", "-1", "--format=%cI", cwd=dest)
+
+
+def _version_key(tag: str) -> tuple[int, ...]:
+    return tuple(int(n) for n in re.findall(r"\d+", tag))
+
+
+def release_tags(repo: str, pattern: str) -> list[str]:
+    """Release tags matching `pattern`, newest first."""
+    out = _git("ls-remote", "--tags", "--refs", repo)
+    rx = re.compile(pattern)
+    tags = [line.split("refs/tags/", 1)[1] for line in out.splitlines() if "refs/tags/" in line]
+    return sorted((t for t in tags if rx.search(t)), key=_version_key, reverse=True)
