@@ -24,6 +24,7 @@ canonical manifests), [`study-cybercirujas`](https://github.com/villadalmine/stu
 ## Quickstart
 
 ```bash
+git clone https://github.com/villadalmine/oss-docs-mcp && cd oss-docs-mcp
 uv sync
 uv run oss-docs sources            # list manifests
 uv run oss-docs sync               # fetch + index all (first run ~1 min)
@@ -36,6 +37,8 @@ uv run oss-docs pull                             # or: download the weekly pre-b
 uv run pytest -q                   # offline tests
 uv run python scripts/smoke_mcp.py # end-to-end over MCP stdio
 ```
+
+The checkouts under `data/cache/` take about 1 GB; keep `data/` on a real disk, not a small tmpfs. `sync` forces git over HTTP/1.1 because GitHub rejects the big blob fetches of a blobless sparse clone over HTTP/2 (HTTP 400).
 
 ## Connect it
 
