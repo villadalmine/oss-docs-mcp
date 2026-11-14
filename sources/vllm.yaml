@@ -1,0 +1,21 @@
+# vLLM — high-throughput LLM inference and serving engine
+id: vllm
+name: vLLM
+description: High-throughput, memory-efficient inference and serving engine for LLMs (OpenAI-compatible server, engine args, quantization, LoRA, structured outputs, Kubernetes deployment).
+homepage: https://docs.vllm.ai/
+license: Apache-2.0
+categories: [ai-serving, inference-engine]
+strategy: git
+git:
+  repo: https://github.com/vllm-project/vllm
+  ref: main
+  docs_dirs: [docs]       # MkDocs (Material) site
+versions:
+  mode: git_tags          # docs/ is part of each vX.Y.Z release tag (rc tags are skipped)
+  keep: 2
+  include_current: false
+url:
+  # /en/stable/ = newest release. Older releases live at /en/<tag>/ on the site, but git_tags
+  # mode has a single URL prefix: for them `source` (GitHub blob at the tag) is the exact one.
+  docs_base: https://docs.vllm.ai/en/stable/
+  style: mkdocs

@@ -1,0 +1,26 @@
+# KEDA — Kubernetes Event-driven Autoscaling (ScaledObject, ScaledJob, scalers)
+id: keda
+name: KEDA
+description: Kubernetes event-driven autoscaler (ScaledObject, ScaledJob, TriggerAuthentication, 70+ scalers incl. Prometheus), used to autoscale inference workloads.
+homepage: https://keda.sh/
+license: Apache-2.0
+categories: [autoscaling, kubernetes, cncf]
+strategy: git
+git:
+  repo: https://github.com/kedacore/keda-docs
+  ref: main
+versions:
+  mode: version_dirs      # content/docs/<major.minor>/
+  roots:
+    - content/docs/{dir}
+  dir_pattern: '^\d+\.\d+$'
+  latest_dir: null        # no `latest` dir: /docs/latest/ just redirects to the newest release
+  # The newest dir is the UNRELEASED next version (absent from params.versions in hugo.toml).
+  # Bump this when it is released (then the following one appears): 2.22 → 2.23.
+  exclude_dirs: ['2.22']
+  keep: 2
+  include_current: false
+url:
+  docs_base: https://keda.sh/docs/
+  style: hugo
+  content_root: content/docs   # URL keeps the version: /docs/2.21/scalers/prometheus/

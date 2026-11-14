@@ -1,0 +1,21 @@
+# LeaderWorkerSet (LWS) — multi-pod "leader + workers" groups for distributed inference
+id: lws
+name: LeaderWorkerSet
+description: Kubernetes SIG API to deploy a group of pods as a unit (LeaderWorkerSet, DisaggregatedSet) for multi-node / multi-GPU and disaggregated AI serving.
+homepage: https://lws.sigs.k8s.io/
+license: Apache-2.0
+categories: [ai-serving, workloads, kubernetes, kubernetes-sigs]
+strategy: git
+git:
+  repo: https://github.com/kubernetes-sigs/lws
+  ref: main
+  docs_dirs: [site/content/en/docs]   # Hugo/Docsy site lives in site/
+versions:
+  mode: git_tags          # site/ is part of each release tag
+  keep: 2
+  include_current: false
+url:
+  # /stable/ = newest release (/docs/ redirects there). Older minors are at /vX.Y/docs/, but
+  # git_tags mode has a single URL prefix: for them `source` (GitHub blob at the tag) is exact.
+  docs_base: https://lws.sigs.k8s.io/stable/docs/
+  style: hugo

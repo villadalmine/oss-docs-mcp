@@ -1,0 +1,25 @@
+# Envoy Gateway — Gateway API implementation on Envoy Proxy (base of Agent Router / AI gateways)
+id: envoy-gateway
+name: Envoy Gateway
+description: Manages Envoy Proxy as a standalone or Kubernetes application gateway via Gateway API (BackendTrafficPolicy, SecurityPolicy, EnvoyProxy, extensions).
+homepage: https://gateway.envoyproxy.io/
+license: Apache-2.0
+categories: [gateway-api, envoy, kubernetes, cncf]
+strategy: git
+git:
+  repo: https://github.com/envoyproxy/gateway
+  ref: main
+  exclude: [boilerplates/*]   # snippets included by other pages, not routable
+versions:
+  mode: version_dirs      # site/content/en/{latest,v1.10,v1.9,...} (Hugo/Docsy)
+  roots:
+    - site/content/en/{dir}
+  latest_dir: null        # here `latest` is NOT the latest release: it is the unreleased docs of main
+  keep: 2                 # newest two minors (v1.10, v1.9)
+  include_current: true
+  current_dir: latest     # served at /latest/
+  current_label: next
+url:
+  docs_base: https://gateway.envoyproxy.io/
+  style: hugo
+  content_root: site/content/en   # URL keeps the version: /v1.10/tasks/..., /latest/tasks/...

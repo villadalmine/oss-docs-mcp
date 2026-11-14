@@ -1,0 +1,26 @@
+# Gateway API Inference Extension (GAIE) — InferencePool API + endpoint picker protocol
+id: gaie
+name: Gateway API Inference Extension
+description: Kubernetes SIG extension of Gateway API for inference workloads (InferencePool, InferenceObjective, endpoint picker / EPP, conformance).
+homepage: https://gateway-api-inference-extension.sigs.k8s.io/
+license: Apache-2.0
+categories: [inference-routing, gateway-api, kubernetes, kubernetes-sigs]
+strategy: git
+git:
+  repo: https://github.com/kubernetes-sigs/gateway-api-inference-extension
+  ref: main
+  docs_dirs: [site-src]       # mkdocs.yml: docs_dir: site-src
+  exclude: [_includes/*]      # pymdownx snippets, not pages
+versions:
+  mode: git_tags
+  # keep 1 on purpose: patch tags (v1.6.0…v1.6.2) carry identical site-src, and v1.5 and older
+  # document the reference EPP (config, flow control, rollout guides) that moved to llm-d
+  # (llm-d-router) — those pages are gone from the unversioned site, so their URLs would 404.
+  # For EPP docs use the `llm-d` project.
+  keep: 1
+  include_current: true   # main = what the public site serves
+  current_label: next
+url:
+  # The site is not versioned (built from main).
+  docs_base: https://gateway-api-inference-extension.sigs.k8s.io/
+  style: mkdocs
