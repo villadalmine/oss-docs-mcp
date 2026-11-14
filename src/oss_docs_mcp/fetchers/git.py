@@ -12,9 +12,14 @@ class GitError(RuntimeError):
     pass
 
 
+# GitHub answers the big blob-fetch POST of a blobless sparse checkout (kubeflow, llm-d,
+# sglang, vllm) with HTTP 400 over HTTP/2 ("RPC failed"); over HTTP/1.1 it works.
+GIT_CONFIG = ("-c", "http.version=HTTP/1.1")
+
+
 def _git(*args: str, cwd: Path | None = None) -> str:
     proc = subprocess.run(
-        ["git", *args],
+        ["git", *GIT_CONFIG, *args],
         cwd=cwd,
         capture_output=True,
         text=True,

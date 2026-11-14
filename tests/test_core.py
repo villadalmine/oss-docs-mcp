@@ -349,3 +349,20 @@ def test_git_branches_label_and_versioned_url():
     spec = load_sources()["istio"]
     assert spec.versions.mode == "git_branches"
     assert spec.url.version_base.format(version="1.31") == "https://istio.io/v1.31/docs/"
+
+
+def test_git_forces_http11(monkeypatch):
+    """Blobless sparse fetches of big repos fail on GitHub over HTTP/2 (HTTP 400); every git call uses HTTP/1.1."""
+    import subprocess
+
+    from oss_docs_mcp.fetchers import git as gitmod
+
+    seen = {}
+
+    def fake_run(cmd, **kw):
+        seen["cmd"] = cmd
+        return subprocess.CompletedProcess(cmd, 0, "abc\n", "")
+
+    monkeypatch.setattr(gitmod.subprocess, "run", fake_run)
+    assert gitmod._git("rev-parse", "HEAD") == "abc"
+    assert seen["cmd"][:3] == ["git", "-c", "http.version=HTTP/1.1"]
