@@ -87,14 +87,18 @@ def resolve_docsets(spec: SourceSpec, cache: Path) -> list[DocSet]:
             sets.append(DocSet(spec.id, label, kind, latest, dest, roots, g.ref, sha, date, u.docs_base, ctx))
         return sets
 
-    if v.mode == "git_tags":
-        tags = git.release_tags(g.repo, v.tag_pattern)[: v.keep]
+    if v.mode in ("git_tags", "git_branches"):
+        branches = v.mode == "git_branches"
+        tags = (git.release_branches(g.repo, v.branch_pattern) if branches
+                else git.release_tags(g.repo, v.tag_pattern))[: v.keep]
         for i, tag in enumerate(tags):
             dest = base / tag
             sha = git.checkout(g.repo, tag, dest)
             git.set_sparse(dest, g.docs_dirs + _extra(spec))
-            sets.append(DocSet(spec.id, tag, "release", i == 0, dest, g.docs_dirs, tag, sha,
-                               git.commit_date(dest), u.docs_base))
+            label = _branch_label(tag, v.branch_pattern) if branches else tag
+            prefix = u.version_base.format(version=label) if i and u.version_base else u.docs_base
+            sets.append(DocSet(spec.id, label, "release", i == 0, dest, g.docs_dirs, tag, sha,
+                               git.commit_date(dest), prefix, _var_contexts(spec, dest, g.docs_dirs, label)))
         if v.include_current or not tags:
             dest = base / "_current"
             sha = git.checkout(g.repo, g.ref, dest)
@@ -112,6 +116,19 @@ def resolve_docsets(spec: SourceSpec, cache: Path) -> list[DocSet]:
 
 def _extra(spec: SourceSpec) -> list[str]:
     return list(spec.hugo.include_dirs) if spec.hugo else []
+
+
+def _branch_label(branch: str, pattern: str) -> str:
+    """release-1.32 → 1.32 (group 1 of the pattern, else the branch name)."""
+    m = re.search(pattern, branch)
+    return m.group(1) if m and m.groups() else branch
+
+
+def _var_contexts(spec: SourceSpec, dest: Path, roots: list[str], version: str) -> dict[str, dict[str, str]]:
+    if not (spec.hugo and spec.hugo.vars_file):
+        return {}
+    ctx = {"version": version, "dir": version, "section": "", **hugo.site_vars(dest, git.show, spec.hugo.vars_file)}
+    return {r: ctx for r in roots}
 
 
 def _version_from_index(dest: Path, root: str) -> str | None:

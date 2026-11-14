@@ -35,16 +35,19 @@ class VersionSpec(BaseModel):
 
     - docusaurus: read versions.json and index versioned_docs/version-<v>/ (one checkout)
     - git_tags:   one sparse checkout per release tag matching tag_pattern
+    - git_branches: one sparse checkout per release branch matching branch_pattern
+                  (e.g. istio.io `release-1.32`; the version label is the pattern's group 1)
     - version_dirs: versions are sibling directories in one checkout
                   (e.g. Hugo content/docs/<section>/{latest,main,1.6.x})
     - branch:     a single rolling version from git.ref (projects without versioned docs)
     """
 
-    mode: Literal["docusaurus", "git_tags", "version_dirs", "branch"] = "branch"
+    mode: Literal["docusaurus", "git_tags", "git_branches", "version_dirs", "branch"] = "branch"
     keep: int = Field(3, ge=1, description="How many most-recent releases to keep indexed")
     include_current: bool = Field(False, description="Also index the unreleased docs on git.ref")
     current_label: str = "next"
     tag_pattern: str = r"^v?\d+\.\d+\.\d+$"
+    branch_pattern: str = Field(r"^release-(\d+\.\d+)$", description="git_branches: release branches; group 1 = version")
     docusaurus_root: str = Field("", description="Repo subdir holding the Docusaurus site (e.g. 'site')")
     # version_dirs mode
     roots: list[str] = Field(default_factory=list, description="Templates with {dir}, e.g. content/docs/kubernetes/{dir}")
@@ -62,6 +65,9 @@ class UrlSpec(BaseModel):
     content_root: str | None = Field(
         None, description="Repo-relative dir that maps to docs_base (default: each docs root)")
     current_path: str = Field("next", description="Docusaurus route segment for unreleased docs")
+    version_base: str | None = Field(
+        None, description="git_tags / git_branches: docs root of the NON-latest releases, with {version} "
+                          "(e.g. https://istio.io/v{version}/docs/). Default: docs_base for every version")
 
 
 class HugoSpec(BaseModel):
@@ -75,6 +81,12 @@ class HugoSpec(BaseModel):
     )
     drop_shortcodes: list[str] = Field(
         default_factory=list, description="Paired shortcodes removed WITH their body (e.g. hidden doc-test scripts)")
+    code_shortcodes: list[str] = Field(
+        default_factory=list, description="Paired shortcodes that hold code instead of ``` fences (Istio: [text])")
+    vars_file: str | None = Field(None, description="Repo YAML with site variables (Istio: data/args.yml)")
+    variables: dict[str, str] = Field(
+        default_factory=dict,
+        description="shortcode → template over vars_file keys (plus <key>_dashed), e.g. {istio_version: '{version}'}")
 
 
 class WebSpec(BaseModel):

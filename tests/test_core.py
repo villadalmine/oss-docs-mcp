@@ -89,6 +89,7 @@ def test_code_fence_never_split():
         ("a/b.mdx", "docusaurus", {"slug": "/custom"}, "custom"),
         ("a/b.mdx", "docusaurus", {"id": "bee"}, "a/bee"),
         ("Components/Trainer/_index.md", "hugo", {}, "components/trainer"),
+        ("contribution guidelines/_index.md", "hugo", {}, "contribution-guidelines"),
         ("getting-started/install.md", "mkdocs", {}, "getting-started/install"),
     ],
 )
@@ -320,3 +321,31 @@ def test_hugo_drop_shortcodes(tmp_path):
     spec = HugoSpec(include_shortcodes=[], drop_shortcodes=["doc-test"])
     out = hugo.resolve('Keep.\n{{< doc-test paths="x" >}}\n# hidden comment\nrun.sh\n{{< /doc-test >}}\nAfter.', tmp_path, spec, {})
     assert "hidden" not in out and "Keep." in out and "After." in out
+
+
+def test_hugo_code_shortcodes_bare_includes_and_variables(tmp_path):
+    """Istio style: {{< text >}} code blocks, {{< boilerplate name >}} includes, data/args.yml variables."""
+    (tmp_path / "bp").mkdir()
+    (tmp_path / "bp/crds.md").write_text("---\n---\nInstall {{< gw_version >}} first.")
+    spec = HugoSpec(include_shortcodes=["boilerplate"], include_dirs=["bp"], code_shortcodes=["text"],
+                    variables={"full": "{full_version}", "rev": "{full_version_dashed}", "gw_version": "{gw}"})
+    ctx = hugo.site_vars(tmp_path, lambda _d, _p: 'full_version: "1.32.0"\ngw: v1.6.1\npreliminary: false\n', "data/args.yml")
+    assert ctx["full_version_dashed"] == "1-32-0" and "preliminary" not in ctx
+    body = ("{{< boilerplate crds >}}\n<!-- {{< text bash >}} -->\n1. Step\n\n"
+            "    {{< text syntax=bash snip_id=none >}}\n    $ kubectl apply -f @samples/curl/curl.yaml@ # <name>\n"
+            "    $ istioctl tag set default --revision {{< rev >}}\n    {{< /text >}}\n\n"
+            "{{< text yaml >}}\ntag: {{< full >}}\n{{< /text >}}\n")
+    out = markdown.clean(hugo.resolve(body, tmp_path, spec, ctx))
+    assert "Install v1.6.1 first." in out and "{{" not in out and "<!--" not in out
+    assert "    ```bash\n    $ kubectl apply -f samples/curl/curl.yaml # <name>\n" in out  # fence keeps <name>
+    assert "--revision 1-32-0\n    ```" in out and "```yaml\ntag: 1.32.0\n```" in out
+
+
+def test_git_branches_label_and_versioned_url():
+    from oss_docs_mcp.pipeline import _branch_label
+
+    assert _branch_label("release-1.32", r"^release-(\d+\.\d+)$") == "1.32"
+    assert _branch_label("stable", r"^stable$") == "stable"
+    spec = load_sources()["istio"]
+    assert spec.versions.mode == "git_branches"
+    assert spec.url.version_base.format(version="1.31") == "https://istio.io/v1.31/docs/"

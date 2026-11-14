@@ -63,6 +63,14 @@ def release_tags(repo: str, pattern: str) -> list[str]:
     return sorted((t for t in tags if rx.search(t)), key=version_key, reverse=True)
 
 
+def release_branches(repo: str, pattern: str) -> list[str]:
+    """Release branches matching `pattern` (e.g. release-1.32), newest first."""
+    out = _git("ls-remote", "--heads", repo)
+    rx = re.compile(pattern)
+    heads = [line.split("refs/heads/", 1)[1] for line in out.splitlines() if "refs/heads/" in line]
+    return sorted((h for h in heads if rx.search(h)), key=version_key, reverse=True)
+
+
 def ls_dirs(dest: Path, path: str) -> list[str]:
     """Sub-directory names of `path` at HEAD (works on sparse/blobless clones: trees are local)."""
     out = _git("ls-tree", "-d", "--name-only", f"HEAD:{path.strip('/')}", cwd=dest)

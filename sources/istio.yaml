@@ -1,0 +1,47 @@
+# Istio — service mesh (sidecar and ambient: ztunnel, waypoints, HBONE), multicluster, Gateway API
+id: istio
+name: Istio
+description: Service mesh for Kubernetes in sidecar or ambient mode (ztunnel, waypoint proxies), mTLS and authorization policy, traffic management (Gateway API, VirtualService), multicluster and observability.
+homepage: https://istio.io/
+license: Apache-2.0
+categories: [service-mesh, ambient, gateway-api, kubernetes, cncf]
+strategy: git
+git:
+  repo: https://github.com/istio/istio.io
+  ref: master             # unreleased docs (preliminary.istio.io); not indexed (include_current: false)
+  docs_dirs: [content/en/docs]   # English docs only: no blog, news or about
+  exclude:
+    # one .md per term, all rendered inside /docs/reference/glossary/ (no page of their own → 404)
+    - reference/glossary/*
+    # nested under a leaf bundle (architecture/index.md): Hugo does not publish it
+    - ops/deployment/architecture/cni/*
+versions:
+  mode: git_branches      # one branch per minor: release-1.32, release-1.31, ... (the repo has no tags)
+  branch_pattern: '^release-(\d+\.\d+)$'   # version label = group 1 (1.32)
+  keep: 2                 # newest two minors
+  include_current: false
+url:
+  docs_base: https://istio.io/latest/docs/        # newest release
+  version_base: https://istio.io/v{version}/docs/ # older ones: /v1.31/docs/...
+  style: hugo
+hugo:
+  # Istio writes code as {{< text bash >}} … {{< /text >}} instead of ``` fences, includes shared
+  # paragraphs with {{< boilerplate name >}} and takes versions from data/args.yml.
+  code_shortcodes: [text]
+  include_shortcodes: [boilerplate]
+  include_dirs: [content/en/boilerplates]
+  vars_file: data/args.yml
+  variables:
+    istio_version: '{version}'
+    istio_full_version: '{full_version}'
+    istio_previous_version: '{previous_version}'
+    istio_full_version_revision: '{full_version_dashed}'
+    istio_previous_version_revision: '{previous_version_dashed}'
+    source_branch_name: '{source_branch_name}'
+    k8s_gateway_api_version: '{k8s_gateway_api_version}'
+    k8s_gateway_api_inference_extension_version: '{k8s_gateway_api_inference_extension_version}'
+    github_file: 'https://raw.githubusercontent.com/istio/istio/{source_branch_name}'
+    github_tree: 'https://github.com/istio/istio/tree/{source_branch_name}'
+    github_blob: 'https://github.com/istio/istio/blob/{source_branch_name}'
+    istio_release_url: 'https://github.com/istio/istio/releases/tag/{full_version}'
+    istioctl: istioctl

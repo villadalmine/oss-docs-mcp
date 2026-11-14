@@ -39,7 +39,7 @@ def route(rel_path: str, style: str, meta: dict) -> str:
         if isinstance(meta.get("slug"), str):
             stem = meta["slug"]
         segs = parts if stem.lower() in _INDEX_NAMES else [*parts, stem]
-        return "/".join(s.lower() for s in segs)
+        return "/".join(s.lower().replace(" ", "-") for s in segs)  # Hugo urlize: spaces → hyphens
 
     if style in ("mkdocs", "mintlify"):
         segs = parts if stem.lower() in _INDEX_NAMES else [*parts, stem]
