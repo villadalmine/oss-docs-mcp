@@ -12,8 +12,8 @@ It is project-agnostic: **adding a project = adding one YAML file** in [`sources
 
 | | |
 |---|---|
-| Projects | KServe (0.19–0.21, next) · llm-d (0.9–1.0) · SGLang (v0.5.22, v0.5.23, next) · agentgateway (1.6.x, 1.7.x, main) · Agent Router / ex Envoy AI Gateway (1.0–1.2, next) · Kubeflow (master) · Envoy Gateway (v1.9, v1.10, next) · Gateway API Inference Extension (v1.6.2, next) · KEDA (2.20, 2.21) · vLLM (v0.32.0, v0.33.0) · LeaderWorkerSet (v0.11.1, v1.0.0) · Istio (1.31, 1.32) |
-| Index | SQLite FTS5 (BM25), single file (~119 MB for 12 projects / 31 versions), no GPU, no server |
+| Projects | KServe (0.19–0.21, next) · llm-d (0.9–1.0) · SGLang (v0.5.22, v0.5.23, next) · agentgateway (1.6.x–1.8.x, main) · Agent Router / ex Envoy AI Gateway (1.0–1.2, next) · Kubeflow (master) · Envoy Gateway (v1.9, v1.10, next) · Gateway API Inference Extension (v1.6.2, next) · KEDA (2.20, 2.21) · vLLM (v0.32.0–v0.34.0) · LeaderWorkerSet (v0.11.1, v1.0.0) · Istio (1.31, 1.32) · HAMi · NVIDIA DRA Driver GPU · KAI Scheduler · LMCache · Run:ai Model Streamer · NVIDIA Device Plugin |
+| Index | SQLite FTS5 (BM25), single file (18 projects / 43 versions / 7 010 pages / 43 747 chunks), no GPU, no server |
 | Freshness | `oss-docs sync` (sparse git, ~5 s when nothing changed) or `oss-docs pull` (weekly pre-built index, ~19 MB gz) |
 | Tools | `list_projects`, `list_versions`, `search_docs`, `read_chunks`, `get_page_outline`, `whats_new` |
 
