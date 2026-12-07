@@ -1,0 +1,19 @@
+# NVIDIA KAI Scheduler — GPU-aware Kubernetes batch and inference scheduler
+id: kai-scheduler
+name: NVIDIA KAI Scheduler
+description: Open-source Kubernetes scheduler for AI workloads (GPU fractions, gang scheduling via PodGroup, hierarchical Queues, quota reclaim, nodePools, elastic training/inference).
+homepage: https://github.com/NVIDIA/KAI-Scheduler
+license: Apache-2.0
+categories: [gpu-sharing, scheduling, nvidia, kubernetes]
+strategy: git
+git:
+  repo: https://github.com/NVIDIA/KAI-Scheduler
+  ref: main
+  docs_dirs: [docs]
+versions:
+  mode: git_tags
+  keep: 2
+  include_current: false
+url:
+  docs_base: https://github.com/NVIDIA/KAI-Scheduler/tree/main/docs/
+  style: plain

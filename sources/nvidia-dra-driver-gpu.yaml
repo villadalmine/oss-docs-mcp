@@ -1,0 +1,17 @@
+# NVIDIA DRA Driver for GPUs — Dynamic Resource Allocation (resource.k8s.io/v1)
+id: nvidia-dra-driver-gpu
+name: NVIDIA DRA Driver for GPUs
+description: Kubernetes Dynamic Resource Allocation (DRA) driver for NVIDIA GPUs (ResourceSlice, CEL selectors, GpuConfig, TimeSlicingSettings, MPSSupport, DynamicMIG, ComputeDomain).
+homepage: https://github.com/NVIDIA/k8s-dra-driver-gpu
+license: Apache-2.0
+categories: [gpu-sharing, dra, nvidia, kubernetes]
+strategy: git
+git:
+  repo: https://github.com/NVIDIA/k8s-dra-driver-gpu
+  ref: main
+  docs_dirs: [site/content/docs]
+versions:
+  mode: branch
+url:
+  docs_base: https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/dra-driver.html
+  style: hugo

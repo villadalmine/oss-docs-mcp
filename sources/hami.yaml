@@ -1,0 +1,20 @@
+# HAMi — heterogeneous AI computing virtualization middleware (vGPU, gpumem, gpucores, HAMi-DRA)
+id: hami
+name: HAMi
+description: CNCF GPU sharing and virtualization middleware for Kubernetes (hard VRAM and SM core isolation via libvgpu.so, hami-scheduler, HAMi-DRA).
+homepage: https://project-hami.io/
+license: Apache-2.0
+categories: [gpu-sharing, vgpu, kubernetes, cncf]
+strategy: git
+git:
+  repo: https://github.com/Project-HAMi/website
+  ref: master
+versions:
+  mode: docusaurus
+  keep: 2
+  include_current: true
+  current_label: next
+url:
+  docs_base: https://project-hami.io/docs/
+  style: docusaurus
+  current_path: next

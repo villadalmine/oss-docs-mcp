@@ -1,0 +1,19 @@
+# LMCache — multi-tier KV-cache offloading and sharing for LLM serving
+id: lmcache
+name: LMCache
+description: High-performance KV-cache layer for vLLM and SGLang supporting VRAM -> CPU RAM -> NVMe/PVC disk -> Redis/NIXL offloading, LMCacheMPConnector, and cross-instance prefix sharing.
+homepage: https://docs.lmcache.ai/
+license: Apache-2.0
+categories: [kv-cache, ai-serving, inference-engine]
+strategy: git
+git:
+  repo: https://github.com/LMCache/LMCache
+  ref: dev
+  docs_dirs: [docs]
+versions:
+  mode: git_tags
+  keep: 2
+  include_current: false
+url:
+  docs_base: https://docs.lmcache.ai/
+  style: plain

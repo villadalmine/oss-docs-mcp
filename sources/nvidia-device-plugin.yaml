@@ -1,0 +1,19 @@
+# NVIDIA k8s-device-plugin — GPU discovery, MIG strategies, TimeSlicing and MPS on Kubernetes
+id: nvidia-device-plugin
+name: NVIDIA k8s-device-plugin
+description: Official NVIDIA Kubernetes device plugin for exposing GPUs, MIG profiles (single/mixed), TimeSlicing, MPS, and GPU Feature Discovery (GFD).
+homepage: https://github.com/NVIDIA/k8s-device-plugin
+license: Apache-2.0
+categories: [gpu-sharing, nvidia, kubernetes]
+strategy: git
+git:
+  repo: https://github.com/NVIDIA/k8s-device-plugin
+  ref: main
+  docs_dirs: [docs]
+versions:
+  mode: git_tags
+  keep: 2
+  include_current: false
+url:
+  docs_base: https://github.com/NVIDIA/k8s-device-plugin/tree/main/docs/
+  style: plain
