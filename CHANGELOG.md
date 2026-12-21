@@ -4,6 +4,7 @@ Formato estándar de la plataforma (`AI-LEARNING/docs/plataforma/ESTANDAR-GOBERN
 
 ## [Unreleased] — 2026-12-07
 ### Añadido
+- Fuente `nebius-courses` (2026-12-21): cursos de rendimiento de GPU, training e inferencia de Nebius (Apache-2.0, rama `main`, 214 páginas). Material didáctico de terceros, no doc de referencia de un proyecto.
 - `AGENTS.md` y `CHANGELOG.md` estandarizados para lectura determinística por humanos y LLMs.
 - Registro oficial como fuente `ossdocs` (`standalone: true`, `rag_modes: [lexical, structured]`) en `AI-LEARNING/docs/plataforma/sources.v1alpha1.yaml`.
 - Integración en el cliente federado multi-MCP (`tutor_federado.py`) y verificador determinístico (`plataforma_verificar.py --probar`, `34/34 pytest OK`).

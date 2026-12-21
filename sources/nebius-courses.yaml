@@ -1,0 +1,31 @@
+# Nebius — GPU performance engineering courses (Slurm/Soperator, PyTorch, CUDA, LLM training & inference)
+# Third-party TEACHING material, not a project's reference docs: cite it for concepts and experiment design; for
+# flags and behaviour of vLLM / SGLang / llm-d use their own sources (the courses pin older versions, see VERSIONS.md).
+id: nebius-courses
+name: Nebius GPU performance courses
+description: Courses and lab guides on GPU performance engineering - GPU fundamentals, profiling (Nsight, PyTorch profiler), PyTorch optimization, LLM training, LLM inference (KV cache, batching, prefix reuse, speculative decoding, P/D), custom CUDA kernels, multi-GPU communication (NCCL, RDMA, NIXL, Dynamo).
+homepage: https://nebius.github.io/nebius-ps-services/courses/
+license: Apache-2.0
+categories: [course, gpu-performance, ai-serving, training]
+strategy: git
+git:
+  repo: https://github.com/nebius/nebius-ps-services
+  ref: main
+  docs_dirs: [courses]
+  exclude:                          # globs over the path relative to courses/ (fnmatch: * crosses /)
+    - "*PUBLICATION-REVIEW.md"      # editorial paperwork, not teaching
+    - "*visual-plan.md"
+    - "*AGENTS.md"
+    - "*CLAUDE.md"
+    - "*SKILL.md"
+    - "docs/*"                      # maintainers' docs
+    - "tools/*"
+    - "tests/*"
+    - "skills/*"
+    - ".agents/*"
+versions:
+  mode: branch                      # no release tags for the courses: version = main, commit pinned in metadata
+url:
+  # Each course is published as ONE html page (courses/<course>/index.html), so a per-file URL only exists on GitHub.
+  docs_base: https://github.com/nebius/nebius-ps-services/blob/main/courses/
+  style: plain
