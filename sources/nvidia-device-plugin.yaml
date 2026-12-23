@@ -10,6 +10,7 @@ git:
   repo: https://github.com/NVIDIA/k8s-device-plugin
   ref: main
   docs_dirs: [docs]
+  root_files: [README.md]     # time-slicing, MPS and the config file are only documented there
 versions:
   mode: git_tags
   keep: 2

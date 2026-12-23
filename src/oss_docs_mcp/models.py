@@ -24,6 +24,7 @@ class GitSpec(BaseModel):
     )
     extensions: list[str] = Field(default_factory=lambda: [".md", ".mdx"])
     exclude: list[str] = Field(default_factory=list, description="Globs relative to a docs dir to skip")
+    root_files: list[str] = Field(default_factory=list, description="Files of the repo root to index too, e.g. [README.md]")
 
     @property
     def web_url(self) -> str:

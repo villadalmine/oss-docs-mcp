@@ -2,7 +2,21 @@
 
 Formato estándar de la plataforma (`AI-LEARNING/docs/plataforma/ESTANDAR-GOBERNANZA-REPOS.md`).
 
-## [Unreleased] — 2026-12-07
+## [Unreleased] — 2026-12-23
+### Corregido (revisión contra la especificación de MCP 2025-11-25)
+- **Búsquedas equivocadas durante un sync**: el índice de texto apuntaba a filas ya reemplazadas y devolvía otra página. `oss-docs sync` ahora trabaja sobre una copia y la cambia al final (`store.staged`), con un solo escritor a la vez.
+- Los ids de fragmento no se reusan: un id viejo dice «no encontrado» en vez de devolver otro texto.
+- El servidor abre el índice en solo lectura y ya no crea ni modifica la base.
+- Proyecto, versión, página o id inexistente se devuelve con `isError: true`. En la CLI sale con código 1.
+- Hueco del índice: 8 proyectos documentan lo principal en el README de la raíz (time-slicing de NVIDIA, KAI, simulador de llm-d…). Opción nueva `git.root_files`.
+### Añadido
+- `eval/questions.yaml` y `scripts/retrieval_eval.py`: una pregunta por proyecto; un test exige que toda fuente nueva traiga la suya.
+- Herramientas con título y `readOnlyHint`; respuestas solo en texto (antes viajaban dos veces); versión del servidor.
+- `oss-docs pull` verifica el sha256 que publica GitHub.
+- CI: acciones fijadas por commit y permisos mínimos. El índice semanal parte del anterior, así una fuente que falla no desaparece del release.
+- La unidad de systemd de ejemplo escucha en 127.0.0.1 (el servidor no tiene autenticación).
+
+## [2026-12-07 a 2026-12-23]
 ### Añadido
 - 25 fuentes nuevas (2026-12-23), las piezas que usan los labs del curso y faltaban: `kubernetes` (conceptos y tareas, con DRA), `kueue`, `kubeflow-trainer`, `jobset`, `gateway-api`, `cert-manager`,
   `mlflow`, `kagent`, `kmcp`, `agent-substrate`, `agent-sandbox`, `openshell`, `gvisor`, `kata-containers`, `csi-driver-nfs`, `peft`, `transformers`, `trl`, `semantic-router`, `litellm`,

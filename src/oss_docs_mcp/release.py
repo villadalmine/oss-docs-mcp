@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import gzip
+import hashlib
 import os
 import shutil
 import sqlite3
@@ -32,9 +33,14 @@ def pull_index(client: httpx.Client, repo: str, dest: Path, tag: str | None = No
     gz, tmp = dest.with_suffix(".db.gz.part"), dest.with_suffix(".db.part")
     with client.stream("GET", asset["browser_download_url"], follow_redirects=True) as r:
         r.raise_for_status()
+        sha = hashlib.sha256()
         with gz.open("wb") as fh:
             for chunk in r.iter_bytes():
                 fh.write(chunk)
+                sha.update(chunk)
+    if (want := asset.get("digest")) and want != f"sha256:{sha.hexdigest()}":
+        gz.unlink()
+        raise RuntimeError(f"checksum mismatch: GitHub says {want}, got sha256:{sha.hexdigest()}")
     with gzip.open(gz, "rb") as src, tmp.open("wb") as dst:
         shutil.copyfileobj(src, dst)
     gz.unlink()

@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import fcntl
 import json
+import os
 import re
-from collections import Counter
+import shutil
 import sqlite3
+from collections import Counter
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -70,9 +73,38 @@ def now() -> str:
     return datetime.now(UTC).replace(microsecond=0).isoformat()
 
 
+@contextmanager
+def staged(path: Path | None = None) -> Iterator[Store]:
+    """Write to a copy of the index and swap it in at the end, so readers never see a half-synced one.
+
+    Between `replace_version` and `rebuild_fts` the full-text index points at rows that are gone or belong
+    to another page. Readers open the file on every query, so the atomic rename is all they need.
+    If the block raises, the published index stays as it was. One writer at a time (lock file).
+    """
+    live = Path(path or config.db_path())
+    live.parent.mkdir(parents=True, exist_ok=True)
+    tmp = live.with_suffix(".db.next")
+    with live.with_suffix(".db.lock").open("w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise RuntimeError(f"another sync is writing {live}") from None
+        try:
+            tmp.unlink(missing_ok=True)
+            if live.exists():
+                shutil.copy2(live, tmp)
+            yield Store(tmp)
+            os.replace(tmp, live)
+        finally:
+            tmp.unlink(missing_ok=True)
+
+
 class Store:
-    def __init__(self, path: Path | None = None):
+    def __init__(self, path: Path | None = None, readonly: bool = False):
         self.path = Path(path or config.db_path())
+        self.readonly = readonly
+        if readonly:  # servers only read: no schema changes, no write permission needed
+            return
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.conn() as c:
             c.executescript(_SCHEMA)
@@ -84,11 +116,12 @@ class Store:
 
     @contextmanager
     def conn(self) -> Iterator[sqlite3.Connection]:
-        c = sqlite3.connect(self.path)
+        c = sqlite3.connect(f"{self.path.resolve().as_uri()}?mode=ro", uri=True) if self.readonly else sqlite3.connect(self.path)
         c.row_factory = sqlite3.Row
         try:
             yield c
-            c.commit()
+            if not self.readonly:
+                c.commit()
         finally:
             c.close()
 
@@ -112,6 +145,10 @@ class Store:
 
     def replace_version(self, ds: DocSet, pages: list[Page], content_hash: str) -> tuple[int, int]:
         with self.conn() as c:
+            # ids are never reused: an old id must say "not found", not return another page
+            row = c.execute("SELECT max(coalesce((SELECT max(id) FROM chunks), 0),"
+                            " coalesce((SELECT CAST(value AS INTEGER) FROM meta WHERE key='last_chunk_id'), 0))").fetchone()
+            next_id = row[0] + 1
             self._delete_version(c, ds.project, ds.version)
             n_chunks = tokens = 0
             for p in pages:
@@ -122,15 +159,17 @@ class Store:
                      p.key or p.path, p.norm_hash or p.content_hash),
                 )
                 c.executemany(
-                    "INSERT INTO chunks (page_id, project, version, ord, title, heading, anchor, content, tokens)"
-                    " VALUES (?,?,?,?,?,?,?,?,?)",
+                    "INSERT INTO chunks (id, page_id, project, version, ord, title, heading, anchor, content, tokens)"
+                    " VALUES (?,?,?,?,?,?,?,?,?,?)",
                     [
-                        (cur.lastrowid, ds.project, ds.version, ch.ord, p.title, ch.heading, ch.anchor, ch.content, ch.tokens)
-                        for ch in p.chunks
+                        (next_id + i, cur.lastrowid, ds.project, ds.version, ch.ord, p.title, ch.heading, ch.anchor, ch.content, ch.tokens)
+                        for i, ch in enumerate(p.chunks)
                     ],
                 )
+                next_id += len(p.chunks)
                 n_chunks += len(p.chunks)
                 tokens += sum(ch.tokens for ch in p.chunks)
+            c.execute("INSERT OR REPLACE INTO meta VALUES ('last_chunk_id', ?)", (str(next_id - 1),))
             c.execute(
                 "INSERT OR REPLACE INTO versions VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                 (
@@ -241,10 +280,7 @@ class Store:
         )
         params.append(limit * 6)
         with self.conn() as c:
-            try:
-                rows = c.execute(sql, params).fetchall()
-            except sqlite3.OperationalError:
-                return []
+            rows = c.execute(sql, params).fetchall()
         hits, seen = [], {}
         for r in rows:
             seen[r["page_id"]] = seen.get(r["page_id"], 0) + 1

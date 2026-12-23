@@ -144,6 +144,10 @@ def _version_from_index(dest: Path, root: str) -> str | None:
 
 # ------------------------------------------------------------------- parsing
 def iter_files(ds: DocSet, spec: SourceSpec):
+    """(root, path relative to it, file). Root "" = a file of the repo root (git.root_files)."""
+    for name in spec.git.root_files:  # root files are always present in a cone-mode sparse checkout
+        if (f := ds.checkout / name).is_file():
+            yield "", name, f
     exts = tuple(spec.git.extensions)
     for root in ds.roots:
         rdir = ds.checkout / root
@@ -166,16 +170,18 @@ def parse_page(ds: DocSet, spec: SourceSpec, root: str, rel: str, f: Path) -> Pa
     if spec.hugo:
         ctx = ds.contexts.get(root) or {"version": ds.version, "dir": ds.version, "section": ""}
         body = hugo.resolve(body, ds.checkout, spec.hugo, ctx)
-    repo_path = f"{root}/{rel}"
+    repo_path = f"{root}/{rel}" if root else rel
     url_rel = rel
     if spec.url.content_root:  # route relative to a fixed site dir (version/section are part of the URL)
         croot = spec.url.content_root.strip("/") + "/"
         url_rel = repo_path[len(croot):] if repo_path.startswith(croot) else rel
     url = urls.join(ds.url_prefix, urls.route(url_rel, spec.url.style, meta), spec.url.style)
+    if not root:  # lives in the repo, not in the docs site
+        url = f"{spec.git.web_url}/blob/{ds.ref}/{rel}"
     fallback = Path(rel).stem.replace("-", " ").replace("_", " ").title()
     page = build_page(meta, body, repo_path, url, f"{spec.git.web_url}/blob/{ds.commit_sha}/{repo_path}", fallback)
     if page:
-        page.key = f"{ds.roots.index(root)}:{rel}"
+        page.key = f"{ds.roots.index(root)}:{rel}" if root else f"root:{rel}"
     return page
 
 

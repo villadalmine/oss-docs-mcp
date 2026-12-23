@@ -1,0 +1,49 @@
+# Retrieval evaluation: one realistic question per project, with the page(s) that answer it.
+# `expect`: a hit counts when its URL or heading contains ANY of these fragments (case-insensitive).
+# Written from the topic, not from what the search returned; when a miss turns out to be a wrong
+# expectation (the docs answer it on another page), fix the expectation and say so in the commit.
+questions:
+- {project: agent-router, q: "token based rate limiting per model", expect: [rate-limit, usage-based]}
+- {project: agent-sandbox, q: "warm pool of pre-created sandboxes", expect: [warm]}
+- {project: agent-substrate, q: "suspend and resume an actor", expect: [lifecycle, suspend, actor]}
+- {project: agentgateway, q: "authorize MCP tools with CEL", expect: [mcp, rbac, authz, authorization]}
+- {project: cert-manager, q: "issue a certificate with a self signed CA issuer", expect: [selfsigned, configuration/ca]}
+- {project: csi-driver-nfs, q: "storage class parameters server share subDir", expect: [parameters]}
+- {project: dra-example-driver, q: "install the example driver with helm in kind", expect: [readme, dra-example-driver, demo]}
+- {project: envoy-gateway, q: "limit requests per client with global rate limit", expect: [rate-limit]}
+- {project: fake-gpu-operator, q: "simulate GPU nodes topology node pools", expect: [fake-gpu-operator, topology]}
+- {project: gaie, q: "InferencePool endpoint picker reference", expect: [inferencepool, inference-pool, epp, endpoint-picker]}
+- {project: gateway-api, q: "allow a route to reference a service in another namespace", expect: [referencegrant, reference-grant]}
+- {project: gvisor, q: "run containers with runsc in containerd", expect: [containerd]}
+- {project: hami, q: "limit GPU memory and cores for a pod", expect: [memory, core, device]}
+- {project: istio, q: "waypoint proxy for L7 policies in ambient mode", expect: [waypoint]}
+- {project: jobset, q: "restart the whole job set when one job fails", expect: [failure]}
+- {project: kagent, q: "connect an agent to MCP tools", expect: [mcp, tools]}
+- {project: kai-scheduler, q: "queue quota and over quota weight", expect: [queue, fairness]}
+- {project: kata-containers, q: "choose the hypervisor for the runtime", expect: [hypervisor]}
+- {project: keda, q: "scale to zero from a prometheus query", expect: [prometheus]}
+- {project: kmcp, q: "deploy an MCP server to kubernetes", expect: [deploy, quickstart, kmcp]}
+- {project: kserve, q: "canary rollout percentage of traffic", expect: [canary]}
+- {project: kubeflow-trainer, q: "fine tune with torchrun TrainJob runtime", expect: [trainer, runtime, torch]}
+- {project: kubeflow, q: "tune hyperparameters experiment", expect: [katib]}
+- {project: kubernetes, q: "share a GPU between containers with a ResourceClaim", expect: [dynamic-resource, dra, allocate-devices]}
+- {project: kueue, q: "borrow unused quota between cluster queues in a cohort", expect: [cohort, cluster_queue, cluster-queue]}
+- {project: litellm, q: "virtual keys with budget per user", expect: [virtual_keys, users, budget]}
+- {project: llm-d-inference-sim, q: "configure time to first token latency", expect: [llm-d-inference-sim, config, latency]}
+- {project: llm-d, q: "separate prefill and decode pods", expect: [disagg, prefill, pd-]}
+- {project: lmcache, q: "offload KV cache to CPU memory", expect: [cpu, offload]}
+- {project: lws, q: "rolling update of leader worker groups", expect: [rollout, rolling]}
+- {project: mlflow, q: "register a model version and set an alias", expect: [registry]}
+- {project: nebius-courses, q: "profile GPU utilization in training", expect: [profil, gpu, performance]}
+- {project: nvidia-device-plugin, q: "time slicing replicas config", expect: [time-slicing, sharing, timeslicing, shared-access-to-gpus]}
+- {project: nvidia-dra-driver-gpu, q: "ComputeDomain IMEX channels", expect: [computedomain, compute-domain, imex]}
+- {project: openshell, q: "restrict network access of the sandbox with a policy", expect: [polic]}
+- {project: opentelemetry, q: "sample traces in the collector tail sampling", expect: [sampling]}
+- {project: peft, q: "merge LoRA adapter into the base model", expect: [lora, merg]}
+- {project: prometheus-operator, q: "scrape pods with PodMonitor", expect: [podmonitor, getting-started]}
+- {project: runai-model-streamer, q: "stream safetensors from S3 with concurrency", expect: [s3, usage, env, streamer]}
+- {project: semantic-router, q: "route queries by domain classification to different models", expect: [domain, routing, classif, decision]}
+- {project: sglang, q: "enable speculative decoding EAGLE", expect: [speculative]}
+- {project: transformers, q: "load a model quantized to 4 bits with bitsandbytes", expect: [bitsandbytes, quantiz]}
+- {project: trl, q: "train a model with GRPO reward functions", expect: [grpo]}
+- {project: vllm, q: "enable sleep mode to free GPU memory", expect: [sleep]}

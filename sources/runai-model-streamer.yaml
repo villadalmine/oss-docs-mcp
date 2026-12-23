@@ -10,6 +10,7 @@ git:
   repo: https://github.com/run-ai/runai-model-streamer
   ref: master
   docs_dirs: [docs]
+  root_files: [README.md]
 versions:
   mode: git_tags
   keep: 2

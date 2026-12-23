@@ -10,6 +10,7 @@ git:
   repo: https://github.com/NVIDIA/k8s-dra-driver-gpu
   ref: main
   docs_dirs: [site/content/docs]
+  root_files: [README.md]
 versions:
   mode: branch
 url:

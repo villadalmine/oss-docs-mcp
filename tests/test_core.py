@@ -130,8 +130,11 @@ def test_store_roundtrip_and_version_filter(tmp_path):
     # small models guess versions / ids: fall back to latest with a note instead of an empty answer
     guessed = render.search(st, "scaledobjects", "demo", "0.20", 3)
     assert "version '0.20' is not indexed" in guessed and "demo@1.1" in guessed and "hits" in guessed
-    assert "Unknown project 'nope'" in render.search(st, "x", "nope", None, 3)
-    assert "[brackets]" in render.chunks(st, [999999], 500)
+    with pytest.raises(render.NotFound, match="Unknown project 'nope'"):
+        render.search(st, "x", "nope", None, 3)
+    with pytest.raises(render.NotFound, match="brackets"):
+        render.chunks(st, [999999], 500)
+    assert "(not found: [999999]" in render.chunks(st, [hit.chunk_id, 999999], 500)
     assert st.prune_versions("demo", {"1.1"}) == ["1.0"]
     assert render.versions(st, "demo").count("release") == 1
 
@@ -366,3 +369,105 @@ def test_git_forces_http11(monkeypatch):
     monkeypatch.setattr(gitmod.subprocess, "run", fake_run)
     assert gitmod._git("rev-parse", "HEAD") == "abc"
     assert seen["cmd"][:3] == ["git", "-c", "http.version=HTTP/1.1"]
+
+
+# ------------------------------------------------- readers during a sync, ids, server contract
+import asyncio  # noqa: E402
+
+from oss_docs_mcp import server  # noqa: E402
+from oss_docs_mcp.pipeline import iter_files  # noqa: E402
+from oss_docs_mcp.store import staged  # noqa: E402
+
+
+def _put(st: Store, *titles: str) -> None:
+    st.upsert_project(load_sources()["kserve"].model_copy(update={"id": "demo"}))
+    ds = DocSet("demo", "1.0", "release", True, Path("."), [], "1.0", "a" * 40, "2026-01-01", "https://d/")
+    st.replace_version(ds, [Page(f"{i}.md", f"https://d/{i}", "https://s", t, "", t, [Chunk(0, t, "", t)])
+                            for i, t in enumerate(titles)], str(titles))
+
+
+def test_readers_keep_the_old_index_until_the_sync_ends(tmp_path):
+    db = tmp_path / "oss_docs.db"
+    with staged(db) as st:
+        _put(st, "Kueue quotas", "Kueue preemption")
+        st.rebuild_fts()
+    reader = Store(db, readonly=True)
+    old = reader.search("quotas")[0]
+    with staged(db) as st:
+        _put(st, "Istio ambient", "Kueue quotas")
+        # half-synced: the full-text index still points at the old rows; readers must not see it
+        assert [h.title for h in reader.search("quotas")] == ["Kueue quotas"]
+        with pytest.raises(RuntimeError, match="another sync"), staged(db):
+            pass
+        st.rebuild_fts()
+    new = reader.search("quotas")[0]
+    assert new.title == "Kueue quotas" and [h.title for h in reader.search("ambient")] == ["Istio ambient"]
+    assert new.chunk_id != old.chunk_id
+    with pytest.raises(render.NotFound):  # an old id never returns somebody else's text
+        render.chunks(reader, [old.chunk_id], 500)
+
+
+def test_a_failed_sync_leaves_the_index_alone(tmp_path):
+    db = tmp_path / "oss_docs.db"
+    with staged(db) as st:
+        _put(st, "Kueue quotas")
+        st.rebuild_fts()
+    before = db.read_bytes()
+    with pytest.raises(ZeroDivisionError), staged(db) as st:
+        _put(st, "Broken")
+        raise ZeroDivisionError
+    assert db.read_bytes() == before and not list(tmp_path.glob("*.next"))
+
+
+def test_root_files_are_indexed_with_their_repo_url(tmp_path):
+    spec = load_sources()["nvidia-device-plugin"]
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "mig.md").write_text("# MIG\n\nThe single and mixed strategies expose the MIG devices of a GPU as resources.\n")
+    (tmp_path / "README.md").write_text("# Plugin\n\n## With CUDA time-slicing\n\nReplicas are oversubscribed.\n")
+    ds = DocSet(spec.id, "v1", "release", True, tmp_path, ["docs"], "v1", "a" * 40, "2026-01-01", spec.url.docs_base)
+    pages = {p.path: p for r, rel, f in iter_files(ds, spec) if (p := parse_page(ds, spec, r, rel, f))}
+    assert set(pages) == {"README.md", "docs/mig.md"}
+    assert pages["README.md"].url == "https://github.com/NVIDIA/k8s-device-plugin/blob/v1/README.md"
+
+
+def test_server_tools_are_read_only_and_flag_errors(tmp_path, monkeypatch):
+    db = tmp_path / "oss_docs.db"
+    monkeypatch.setenv("OSS_DOCS_DB", str(db))
+    monkeypatch.setattr(server, "_store", None)
+
+    async def run():
+        from mcp.client import Client
+        async with Client(server.mcp) as c:
+            tools = (await c.list_tools()).tools
+            empty = await c.call_tool("list_projects", {})
+            assert not db.exists()  # a reader never creates the index
+            with staged(db) as st:
+                _put(st, "Kueue quotas")
+                st.rebuild_fts()
+            return (tools, empty, await c.call_tool("search_docs", {"query": "quotas"}),
+                    await c.call_tool("search_docs", {"query": "quotas", "project": "nope"}))
+
+    tools, empty, ok, bad = asyncio.run(run())
+    assert len(tools) == 6
+    assert all(t.annotations.read_only_hint and t.title and t.output_schema is None for t in tools)
+    assert empty.is_error and "oss-docs pull" in empty.content[0].text
+    assert not ok.is_error and ok.structured_content is None and "Kueue quotas" in ok.content[0].text
+    assert bad.is_error and "Unknown project 'nope'" in bad.content[0].text
+
+
+def test_pull_rejects_a_wrong_checksum(tmp_path):
+    def handler(req: httpx.Request) -> httpx.Response:
+        if req.url.path.endswith("/releases"):
+            return httpx.Response(200, json=[{"tag_name": "index-1", "assets": [
+                {"name": "oss_docs.db.gz", "browser_download_url": "https://dl/x", "digest": "sha256:" + "0" * 64}]}])
+        return httpx.Response(200, content=b"tampered")
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as c, pytest.raises(RuntimeError, match="checksum"):
+        pull_index(c, "o/r", tmp_path / "oss_docs.db")
+    assert not list(tmp_path.glob("*.part"))
+
+
+def test_every_source_has_a_retrieval_question():
+    import yaml
+    qs = yaml.safe_load((Path(__file__).parents[1] / "eval" / "questions.yaml").read_text())["questions"]
+    assert {q["project"] for q in qs} == set(load_sources())

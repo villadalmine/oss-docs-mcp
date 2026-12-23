@@ -3,13 +3,15 @@
 #   # edit WorkingDirectory if the repo lives elsewhere
 #   systemctl --user daemon-reload && systemctl --user enable --now oss-docs-mcp
 #   loginctl enable-linger "$USER"   # keep it running without an open session
+#   # loopback on purpose: the server has no authentication. If a container or another machine must reach it,
+#   # use --host 0.0.0.0 and restrict the port with the firewall, or put a gateway in front.
 [Unit]
 Description=oss-docs-mcp (streamable HTTP on :8765/mcp)
 After=network-online.target
 
 [Service]
 WorkingDirectory=%h/Nextcloud/Repos/oss-docs-mcp
-ExecStart=/usr/bin/env uv run oss-docs-mcp --transport streamable-http --host 0.0.0.0 --port 8765
+ExecStart=/usr/bin/env uv run oss-docs-mcp --transport streamable-http --host 127.0.0.1 --port 8765
 Restart=on-failure
 Environment=OSS_DOCS_MAX_READ_TOKENS=4000
 
