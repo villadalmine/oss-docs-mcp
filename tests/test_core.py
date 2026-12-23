@@ -471,3 +471,20 @@ def test_every_source_has_a_retrieval_question():
     import yaml
     qs = yaml.safe_load((Path(__file__).parents[1] / "eval" / "questions.yaml").read_text())["questions"]
     assert {q["project"] for q in qs} == set(load_sources())
+
+
+def test_server_starts_from_a_plain_source_folder():
+    """Some deployments run the code from a folder, without installing the package (no metadata)."""
+    import subprocess
+    import sys
+    import tomllib
+
+    from oss_docs_mcp import __version__
+    root = Path(__file__).parents[1]
+    assert __version__ == tomllib.loads((root / "pyproject.toml").read_text())["project"]["version"]
+    code = ("import importlib.metadata as m, sys\n"
+            "real = m.version\n"
+            "def version(n):\n    if n == 'oss-docs-mcp': raise m.PackageNotFoundError(n)\n    return real(n)\n"
+            "m.version = version\nimport oss_docs_mcp.server as s; print(len(s.mcp.instructions) > 0)")
+    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=root / "src")
+    assert r.returncode == 0 and "True" in r.stdout, r.stderr
