@@ -1,0 +1,23 @@
+# vLLM Semantic Router
+id: semantic-router
+name: vLLM Semantic Router
+description: 'Routing by intent: classification, semantic cache, PII and jailbreak detection, model selection, Envoy integration.'
+homepage: https://vllm-sr.ai/
+license: Apache-2.0
+categories:
+- inference-routing
+- ai-gateway
+- semantic-cache
+strategy: git
+git:
+  repo: https://github.com/vllm-project/semantic-router
+  ref: main
+  docs_dirs:
+  - website/docs
+versions:
+  mode: git_tags
+  keep: 1
+  include_current: false
+url:
+  docs_base: https://vllm-sr.ai/docs/
+  style: docusaurus

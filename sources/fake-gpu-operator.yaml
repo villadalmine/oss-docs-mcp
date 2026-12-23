@@ -1,0 +1,24 @@
+# Fake GPU Operator
+id: fake-gpu-operator
+name: Fake GPU Operator
+description: 'Simulates NVIDIA GPUs on Kubernetes nodes without hardware: topology, MIG, DRA, metrics.'
+homepage: https://github.com/run-ai/fake-gpu-operator
+license: MIT
+categories:
+- gpu-sharing
+- testing
+- simulator
+- kubernetes
+strategy: git
+git:
+  repo: https://github.com/run-ai/fake-gpu-operator
+  ref: main
+  docs_dirs:
+  - docs
+versions:
+  mode: git_tags
+  keep: 1
+  include_current: false
+url:
+  docs_base: https://github.com/run-ai/fake-gpu-operator/blob/main/docs/
+  style: plain

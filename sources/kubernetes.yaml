@@ -1,0 +1,25 @@
+# Kubernetes — concepts and tasks only (the API reference is generated and huge)
+id: kubernetes
+name: Kubernetes
+description: 'Kubernetes concepts and tasks: Dynamic Resource Allocation (ResourceClaim, DeviceClass, ResourceSlice), scheduling, storage (PV, PVC, StorageClass), security, networking, workloads.'
+homepage: https://kubernetes.io/docs/
+license: CC-BY-4.0
+categories:
+- kubernetes
+- dra
+- scheduling
+- storage
+- cncf
+strategy: git
+git:
+  repo: https://github.com/kubernetes/website
+  ref: main
+  docs_dirs:
+  - content/en/docs/concepts
+  - content/en/docs/tasks
+versions:
+  mode: branch
+url:
+  docs_base: https://kubernetes.io/docs/
+  style: hugo
+  content_root: content/en/docs

@@ -1,0 +1,25 @@
+# Hugging Face Transformers — without the one-page-per-model reference
+id: transformers
+name: Hugging Face Transformers
+description: Model loading, generation, KV cache, quantization, attention backends, Trainer, chat templates.
+homepage: https://huggingface.co/docs/transformers
+license: Apache-2.0
+categories:
+- training
+- inference-engine
+strategy: git
+git:
+  repo: https://github.com/huggingface/transformers
+  ref: main
+  docs_dirs:
+  - docs/source/en
+  exclude:
+  - model_doc/*
+  - internal/*
+versions:
+  mode: git_tags
+  keep: 1
+  include_current: false
+url:
+  docs_base: https://huggingface.co/docs/transformers/
+  style: plain

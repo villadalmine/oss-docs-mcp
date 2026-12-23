@@ -1,0 +1,26 @@
+# OpenTelemetry
+id: opentelemetry
+name: OpenTelemetry
+description: OpenTelemetry concepts, Collector configuration and deployment, Kubernetes operator, zero-code instrumentation.
+homepage: https://opentelemetry.io/docs/
+license: CC-BY-4.0
+categories:
+- observability
+- tracing
+- metrics
+- cncf
+strategy: git
+git:
+  repo: https://github.com/open-telemetry/opentelemetry.io
+  ref: main
+  docs_dirs:
+  - content/en/docs/concepts
+  - content/en/docs/collector
+  - content/en/docs/platforms
+  - content/en/docs/zero-code
+versions:
+  mode: branch
+url:
+  docs_base: https://opentelemetry.io/docs/
+  style: hugo
+  content_root: content/en/docs

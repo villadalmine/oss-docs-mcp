@@ -1,0 +1,23 @@
+# DRA example driver
+id: dra-example-driver
+name: DRA example driver
+description: 'Reference Dynamic Resource Allocation driver: partitionable devices, consumable capacity, prioritized alternatives, binding conditions.'
+homepage: https://github.com/kubernetes-sigs/dra-example-driver
+license: Apache-2.0
+categories:
+- dra
+- kubernetes
+- kubernetes-sigs
+strategy: git
+git:
+  repo: https://github.com/kubernetes-sigs/dra-example-driver
+  ref: main
+  docs_dirs:
+  - demo/examples
+versions:
+  mode: git_tags
+  keep: 1
+  include_current: false
+url:
+  docs_base: https://github.com/kubernetes-sigs/dra-example-driver/blob/main/demo/examples/
+  style: plain

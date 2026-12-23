@@ -1,0 +1,24 @@
+# LiteLLM
+id: litellm
+name: LiteLLM
+description: 'LLM proxy and SDK: virtual keys, budgets, rate limits, routing and fallbacks, caching, guardrails, MCP gateway, observability.'
+homepage: https://docs.litellm.ai/
+license: MIT
+categories:
+- ai-gateway
+- mcp
+- budgets
+strategy: git
+git:
+  repo: https://github.com/BerriAI/litellm-docs
+  ref: main
+  docs_dirs:
+  - docs
+  exclude:
+  - projects/*
+  - providers/*
+versions:
+  mode: branch
+url:
+  docs_base: https://docs.litellm.ai/docs/
+  style: docusaurus

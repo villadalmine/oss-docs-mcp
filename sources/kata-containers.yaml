@@ -1,0 +1,24 @@
+# Kata Containers
+id: kata-containers
+name: Kata Containers
+description: 'Containers inside lightweight VMs: hypervisors, architecture, kata-deploy, GPU passthrough, confidential containers.'
+homepage: https://katacontainers.io/docs/
+license: Apache-2.0
+categories:
+- sandbox
+- security
+- containers
+- microvm
+strategy: git
+git:
+  repo: https://github.com/kata-containers/kata-containers
+  ref: main
+  docs_dirs:
+  - docs
+versions:
+  mode: git_tags
+  keep: 1
+  include_current: false
+url:
+  docs_base: https://github.com/kata-containers/kata-containers/blob/main/docs/
+  style: plain

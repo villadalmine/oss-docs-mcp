@@ -1,0 +1,25 @@
+# Kueue
+id: kueue
+name: Kueue
+description: 'Kubernetes-native job queueing: ClusterQueue, LocalQueue, Cohort, ResourceFlavor, preemption, fair sharing, topology-aware scheduling, waitForPodsReady.'
+homepage: https://kueue.sigs.k8s.io/
+license: Apache-2.0
+categories:
+- scheduling
+- batch
+- training
+- kubernetes
+- kubernetes-sigs
+strategy: git
+git:
+  repo: https://github.com/kubernetes-sigs/kueue
+  ref: main
+  docs_dirs:
+  - site/content/en/docs
+versions:
+  mode: git_tags
+  keep: 1
+  include_current: false
+url:
+  docs_base: https://kueue.sigs.k8s.io/docs/
+  style: hugo

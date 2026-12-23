@@ -1,0 +1,23 @@
+# Hugging Face TRL
+id: trl
+name: Hugging Face TRL
+description: 'Post-training: SFT, DPO, GRPO, reward modelling, distillation, dataset formats, distributed training.'
+homepage: https://huggingface.co/docs/trl
+license: Apache-2.0
+categories:
+- training
+- fine-tuning
+- rlhf
+strategy: git
+git:
+  repo: https://github.com/huggingface/trl
+  ref: main
+  docs_dirs:
+  - docs/source
+versions:
+  mode: git_tags
+  keep: 1
+  include_current: false
+url:
+  docs_base: https://huggingface.co/docs/trl/
+  style: plain

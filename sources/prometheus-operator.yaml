@@ -1,0 +1,25 @@
+# Prometheus Operator
+id: prometheus-operator
+name: Prometheus Operator
+description: 'Prometheus on Kubernetes: ServiceMonitor, PodMonitor, PrometheusRule, Alertmanager, scrape configuration.'
+homepage: https://prometheus-operator.dev/
+license: Apache-2.0
+categories:
+- observability
+- metrics
+- kubernetes
+strategy: git
+git:
+  repo: https://github.com/prometheus-operator/prometheus-operator
+  ref: main
+  docs_dirs:
+  - Documentation
+  exclude:
+  - proposals/*
+versions:
+  mode: git_tags
+  keep: 1
+  include_current: false
+url:
+  docs_base: https://github.com/prometheus-operator/prometheus-operator/blob/main/Documentation/
+  style: plain

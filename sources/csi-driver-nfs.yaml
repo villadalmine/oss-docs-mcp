@@ -1,0 +1,23 @@
+# CSI driver for NFS
+id: csi-driver-nfs
+name: CSI driver for NFS
+description: 'NFS CSI driver for Kubernetes: StorageClass parameters, static and dynamic provisioning, onDelete policy, snapshots.'
+homepage: https://github.com/kubernetes-csi/csi-driver-nfs
+license: Apache-2.0
+categories:
+- storage
+- nfs
+- kubernetes
+strategy: git
+git:
+  repo: https://github.com/kubernetes-csi/csi-driver-nfs
+  ref: master
+  docs_dirs:
+  - docs
+versions:
+  mode: git_tags
+  keep: 1
+  include_current: false
+url:
+  docs_base: https://github.com/kubernetes-csi/csi-driver-nfs/blob/master/docs/
+  style: plain

@@ -1,0 +1,23 @@
+# MLflow
+id: mlflow
+name: MLflow
+description: Experiment tracking, model registry, artifact stores, GenAI tracing and evaluation, prompt registry, self-hosting.
+homepage: https://mlflow.org/docs/latest/
+license: Apache-2.0
+categories:
+- mlops
+- experiment-tracking
+- model-registry
+strategy: git
+git:
+  repo: https://github.com/mlflow/mlflow
+  ref: master
+  docs_dirs:
+  - docs/docs
+versions:
+  mode: git_tags
+  keep: 1
+  include_current: false
+url:
+  docs_base: https://mlflow.org/docs/latest/
+  style: docusaurus

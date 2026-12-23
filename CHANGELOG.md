@@ -4,6 +4,10 @@ Formato estándar de la plataforma (`AI-LEARNING/docs/plataforma/ESTANDAR-GOBERN
 
 ## [Unreleased] — 2026-12-07
 ### Añadido
+- 25 fuentes nuevas (2026-12-23), las piezas que usan los labs del curso y faltaban: `kubernetes` (conceptos y tareas, con DRA), `kueue`, `kubeflow-trainer`, `jobset`, `gateway-api`, `cert-manager`,
+  `mlflow`, `kagent`, `kmcp`, `agent-substrate`, `agent-sandbox`, `openshell`, `gvisor`, `kata-containers`, `csi-driver-nfs`, `peft`, `transformers`, `trl`, `semantic-router`, `litellm`,
+  `prometheus-operator`, `opentelemetry`, `llm-d-inference-sim`, `fake-gpu-operator` y `dra-example-driver`. Cada una se indexó aparte y se comprobaron 4 enlaces al azar.
+- Quedan afuera por ahora: GPU Operator y DCGM (su doc vive en `NVIDIA/cloud-native-docs`, en RST) y PyTorch (RST).
 - Fuente `nebius-courses` (2026-12-21): cursos de rendimiento de GPU, training e inferencia de Nebius (Apache-2.0, rama `main`, 214 páginas). Material didáctico de terceros, no doc de referencia de un proyecto.
 - `AGENTS.md` y `CHANGELOG.md` estandarizados para lectura determinística por humanos y LLMs.
 - Registro oficial como fuente `ossdocs` (`standalone: true`, `rag_modes: [lexical, structured]`) en `AI-LEARNING/docs/plataforma/sources.v1alpha1.yaml`.

@@ -1,0 +1,25 @@
+# Agent Substrate
+id: agent-substrate
+name: Agent Substrate
+description: 'Runtime for stateful agents on Kubernetes: actors, suspend and resume from snapshots, gVisor and microVM sandboxes, SPIFFE identity.'
+homepage: https://github.com/agent-substrate/substrate
+license: Apache-2.0
+categories:
+- agents
+- sandbox
+- kubernetes
+strategy: git
+git:
+  repo: https://github.com/agent-substrate/substrate
+  ref: main
+  docs_dirs:
+  - docs
+  exclude:
+  - project/*
+versions:
+  mode: git_tags
+  keep: 2
+  include_current: false
+url:
+  docs_base: https://github.com/agent-substrate/substrate/blob/main/docs/
+  style: plain

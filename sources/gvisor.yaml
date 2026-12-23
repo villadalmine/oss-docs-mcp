@@ -1,0 +1,23 @@
+# gVisor
+id: gvisor
+name: gVisor
+description: 'Application kernel that sandboxes containers (runsc): architecture, platforms, GPU support, networking, checkpoint and restore, Kubernetes RuntimeClass.'
+homepage: https://gvisor.dev/docs/
+license: Apache-2.0
+categories:
+- sandbox
+- security
+- containers
+strategy: git
+git:
+  repo: https://github.com/google/gvisor
+  ref: master
+  docs_dirs:
+  - g3doc
+  exclude:
+  - proposals/*
+versions:
+  mode: branch
+url:
+  docs_base: https://github.com/google/gvisor/blob/master/g3doc/
+  style: plain

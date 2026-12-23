@@ -1,0 +1,25 @@
+# cert-manager
+id: cert-manager
+name: cert-manager
+description: 'X.509 certificate management for Kubernetes: Issuer, ClusterIssuer, Certificate, ACME, CA, trust-manager.'
+homepage: https://cert-manager.io/docs/
+license: Apache-2.0
+categories:
+- security
+- tls
+- kubernetes
+- cncf
+strategy: git
+git:
+  repo: https://github.com/cert-manager/website
+  ref: master
+  docs_dirs:
+  - content/docs
+  exclude:
+  - releases/*
+  - contributing/*
+versions:
+  mode: branch
+url:
+  docs_base: https://cert-manager.io/docs/
+  style: hugo

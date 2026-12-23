@@ -1,0 +1,21 @@
+# kmcp
+id: kmcp
+name: kmcp
+description: Build, deploy and manage MCP servers on Kubernetes (MCPServer resource, transport adapter, secrets).
+homepage: https://kagent.dev/docs/kmcp
+license: Apache-2.0
+categories:
+- mcp
+- agents
+- kubernetes
+strategy: git
+git:
+  repo: https://github.com/kagent-dev/website
+  ref: main
+  docs_dirs:
+  - docs-site/content/kmcp
+versions:
+  mode: branch
+url:
+  docs_base: https://kagent.dev/docs/kmcp/
+  style: hugo

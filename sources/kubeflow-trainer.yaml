@@ -1,0 +1,26 @@
+# Kubeflow Trainer — v2 docs live in the code repo
+id: kubeflow-trainer
+name: Kubeflow Trainer
+description: 'Distributed training on Kubernetes: TrainJob, TrainingRuntime, ClusterTrainingRuntime, PyTorch, MPI, job scheduling with Kueue, KAI and Volcano.'
+homepage: https://trainer.kubeflow.org/
+license: Apache-2.0
+categories:
+- training
+- mlops
+- kubernetes
+- cncf
+strategy: git
+git:
+  repo: https://github.com/kubeflow/trainer
+  ref: master
+  docs_dirs:
+  - docs
+  exclude:
+  - legacy-v1/*
+versions:
+  mode: git_tags
+  keep: 1
+  include_current: false
+url:
+  docs_base: https://github.com/kubeflow/trainer/blob/master/docs/
+  style: plain

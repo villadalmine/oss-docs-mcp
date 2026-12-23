@@ -1,0 +1,24 @@
+# JobSet
+id: jobset
+name: JobSet
+description: Kubernetes SIG API to run a group of Jobs as a unit (distributed training, leader and workers, failure and success policy).
+homepage: https://jobset.sigs.k8s.io/
+license: Apache-2.0
+categories:
+- training
+- workloads
+- kubernetes
+- kubernetes-sigs
+strategy: git
+git:
+  repo: https://github.com/kubernetes-sigs/jobset
+  ref: main
+  docs_dirs:
+  - site/content/en/docs
+versions:
+  mode: git_tags
+  keep: 1
+  include_current: false
+url:
+  docs_base: https://jobset.sigs.k8s.io/docs/
+  style: hugo

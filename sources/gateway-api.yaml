@@ -1,0 +1,26 @@
+# Gateway API
+id: gateway-api
+name: Gateway API
+description: 'Kubernetes Gateway API: Gateway, HTTPRoute, GRPCRoute, ReferenceGrant, BackendTLSPolicy, policy attachment, conformance.'
+homepage: https://gateway-api.sigs.k8s.io/
+license: Apache-2.0
+categories:
+- gateway-api
+- kubernetes
+- kubernetes-sigs
+strategy: git
+git:
+  repo: https://github.com/kubernetes-sigs/gateway-api
+  ref: main
+  docs_dirs:
+  - site/content/en/docs
+  - site/content/en/guides
+  - site/content/en/reference
+versions:
+  mode: git_tags
+  keep: 1
+  include_current: false
+url:
+  docs_base: https://gateway-api.sigs.k8s.io/
+  style: hugo
+  content_root: site/content/en

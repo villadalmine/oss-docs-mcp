@@ -1,0 +1,23 @@
+# llm-d inference simulator
+id: llm-d-inference-sim
+name: llm-d inference simulator
+description: 'vLLM-compatible simulator without GPU: latency, KV cache, LoRA and failure injection parameters.'
+homepage: https://github.com/llm-d/llm-d-inference-sim
+license: Apache-2.0
+categories:
+- ai-serving
+- testing
+- simulator
+strategy: git
+git:
+  repo: https://github.com/llm-d/llm-d-inference-sim
+  ref: main
+  docs_dirs:
+  - docs
+versions:
+  mode: git_tags
+  keep: 1
+  include_current: false
+url:
+  docs_base: https://github.com/llm-d/llm-d-inference-sim/blob/main/docs/
+  style: plain

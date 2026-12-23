@@ -1,0 +1,23 @@
+# Hugging Face PEFT
+id: peft
+name: Hugging Face PEFT
+description: 'Parameter-efficient fine-tuning: LoRA, QLoRA, DoRA, adapters, merging, quantization, FSDP and DeepSpeed.'
+homepage: https://huggingface.co/docs/peft
+license: Apache-2.0
+categories:
+- training
+- fine-tuning
+- lora
+strategy: git
+git:
+  repo: https://github.com/huggingface/peft
+  ref: main
+  docs_dirs:
+  - docs/source
+versions:
+  mode: git_tags
+  keep: 1
+  include_current: false
+url:
+  docs_base: https://huggingface.co/docs/peft/
+  style: plain

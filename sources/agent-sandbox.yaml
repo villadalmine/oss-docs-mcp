@@ -1,0 +1,24 @@
+# Agent Sandbox
+id: agent-sandbox
+name: Agent Sandbox
+description: 'Kubernetes SIG API for isolated stateful sandboxes for agents: Sandbox, SandboxTemplate, SandboxClaim, warm pools, clients.'
+homepage: https://agent-sandbox.sigs.k8s.io/
+license: Apache-2.0
+categories:
+- agents
+- sandbox
+- kubernetes
+- kubernetes-sigs
+strategy: git
+git:
+  repo: https://github.com/kubernetes-sigs/agent-sandbox
+  ref: main
+  docs_dirs:
+  - site/content/docs
+versions:
+  mode: git_tags
+  keep: 1
+  include_current: false
+url:
+  docs_base: https://agent-sandbox.sigs.k8s.io/docs/
+  style: hugo

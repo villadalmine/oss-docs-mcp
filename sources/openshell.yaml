@@ -1,0 +1,24 @@
+# NVIDIA OpenShell
+id: openshell
+name: NVIDIA OpenShell
+description: 'Sandboxed runtime for autonomous agents with declarative policy: network, filesystem, syscalls, credentials and MCP tools.'
+homepage: https://github.com/NVIDIA/OpenShell
+license: Apache-2.0
+categories:
+- agents
+- sandbox
+- security
+- nvidia
+strategy: git
+git:
+  repo: https://github.com/NVIDIA/OpenShell
+  ref: main
+  docs_dirs:
+  - docs
+versions:
+  mode: git_tags
+  keep: 1
+  include_current: false
+url:
+  docs_base: https://github.com/NVIDIA/OpenShell/blob/main/docs/
+  style: plain

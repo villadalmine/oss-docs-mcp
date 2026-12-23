@@ -1,0 +1,28 @@
+# kagent
+id: kagent
+name: kagent
+description: 'Kubernetes-native AI agents: Agent, ModelConfig, harness and Agent Substrate runtime, tools via MCP, A2A, human in the loop, tracing.'
+homepage: https://kagent.dev/
+license: Apache-2.0
+categories:
+- agents
+- mcp
+- a2a
+- kubernetes
+- cncf
+strategy: git
+git:
+  repo: https://github.com/kagent-dev/website
+  ref: main
+versions:
+  mode: version_dirs
+  keep: 2
+  include_current: false
+  roots:
+  - docs-site/content/kagent/{dir}
+  latest_dir: latest
+  current_dir: main
+url:
+  docs_base: https://kagent.dev/docs/
+  style: hugo
+  content_root: docs-site/content
