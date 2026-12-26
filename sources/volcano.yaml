@@ -1,0 +1,25 @@
+# Volcano
+id: volcano
+name: Volcano
+description: 'CNCF Incubating batch scheduling system for AI/ML training on Kubernetes: gang scheduling, PodGroup, queues, fair-share and preemption.'
+homepage: https://volcano.sh/
+license: Apache-2.0
+categories:
+- training
+- kubernetes
+- batch-scheduling
+- cncf
+strategy: git
+git:
+  repo: https://github.com/volcano-sh/website
+  ref: master
+  docs_dirs:
+  - docs
+versions:
+  mode: docusaurus
+  keep: 1
+  include_current: true
+url:
+  docs_base: https://volcano.sh/en/docs/
+  style: docusaurus
+  current_path: next

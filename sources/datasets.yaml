@@ -1,0 +1,23 @@
+# Hugging Face Datasets
+id: datasets
+name: Hugging Face Datasets
+description: 'Loading, streaming, transforming, tokenization, Arrow memory-mapping and sharing datasets for LLM training and evaluation.'
+homepage: https://huggingface.co/docs/datasets
+license: Apache-2.0
+categories:
+- training
+- datasets
+- huggingface
+strategy: git
+git:
+  repo: https://github.com/huggingface/datasets
+  ref: main
+  docs_dirs:
+  - docs/source
+versions:
+  mode: git_tags
+  keep: 1
+  include_current: false
+url:
+  docs_base: https://huggingface.co/docs/datasets/
+  style: plain

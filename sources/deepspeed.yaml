@@ -1,0 +1,23 @@
+# DeepSpeed
+id: deepspeed
+name: DeepSpeed
+description: 'Distributed training optimization library: ZeRO-1/2/3, ZeRO-Offload, ZeRO-Infinity, pipeline parallelism and activation checkpointing.'
+homepage: https://www.deepspeed.ai/
+license: Apache-2.0
+categories:
+- training
+- distributed
+- zero
+strategy: git
+git:
+  repo: https://github.com/deepspeedai/DeepSpeed
+  ref: master
+  docs_dirs:
+  - docs/_tutorials
+  root_files:
+  - README.md
+versions:
+  mode: branch
+url:
+  docs_base: https://www.deepspeed.ai/tutorials/
+  style: plain

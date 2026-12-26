@@ -1,0 +1,25 @@
+# Hugging Face Accelerate
+id: accelerate
+name: Hugging Face Accelerate
+description: 'Distributed PyTorch training launcher and wrappers for DDP, FSDP, DeepSpeed ZeRO, mixed precision (BF16/FP8) and multi-GPU/TPU execution.'
+homepage: https://huggingface.co/docs/accelerate
+license: Apache-2.0
+categories:
+- training
+- distributed
+- fsdp
+- deepspeed
+- huggingface
+strategy: git
+git:
+  repo: https://github.com/huggingface/accelerate
+  ref: main
+  docs_dirs:
+  - docs/source
+versions:
+  mode: git_tags
+  keep: 1
+  include_current: false
+url:
+  docs_base: https://huggingface.co/docs/accelerate/
+  style: plain

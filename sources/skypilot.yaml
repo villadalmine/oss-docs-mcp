@@ -1,0 +1,24 @@
+# SkyPilot
+id: skypilot
+name: SkyPilot
+description: 'Orchestrating AI training and managed spot jobs across Kubernetes clusters and cloud GPU providers with automatic failover and recovery.'
+homepage: https://docs.skypilot.co/
+license: Apache-2.0
+categories:
+- training
+- kubernetes
+- multi-cloud
+- spot
+strategy: git
+git:
+  repo: https://github.com/skypilot-org/skypilot
+  ref: master
+  docs_dirs:
+  - docs
+  root_files:
+  - README.md
+versions:
+  mode: branch
+url:
+  docs_base: https://docs.skypilot.co/en/latest/
+  style: plain

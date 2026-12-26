@@ -1,0 +1,24 @@
+# Google Colab MCP Server
+id: colab-mcp
+name: Google Colab MCP
+description: 'Official Model Context Protocol (MCP) server for bridging local AI coding agents (Antigravity, Claude Code, Gemini CLI) to a Google Colab runtime.'
+homepage: https://github.com/googlecolab/colab-mcp
+license: Apache-2.0
+categories:
+- colab
+- mcp
+- agents
+- training
+strategy: git
+git:
+  repo: https://github.com/googlecolab/colab-mcp
+  ref: main
+  docs_dirs:
+  - docs
+  root_files:
+  - README.md
+versions:
+  mode: branch
+url:
+  docs_base: https://github.com/googlecolab/colab-mcp/blob/main/
+  style: plain

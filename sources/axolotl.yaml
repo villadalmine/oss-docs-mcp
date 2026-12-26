@@ -1,0 +1,23 @@
+# Axolotl
+id: axolotl
+name: Axolotl
+description: 'YAML-driven LLM fine-tuning and post-training tool supporting LoRA, QLoRA, sequence packing, DPO, GRPO, FSDP and DeepSpeed.'
+homepage: https://docs.axolotl.ai/
+license: Apache-2.0
+categories:
+- training
+- fine-tuning
+- yaml
+strategy: git
+git:
+  repo: https://github.com/axolotl-ai-cloud/axolotl
+  ref: main
+  docs_dirs:
+  - docs
+  root_files:
+  - README.md
+versions:
+  mode: branch
+url:
+  docs_base: https://docs.axolotl.ai/
+  style: plain

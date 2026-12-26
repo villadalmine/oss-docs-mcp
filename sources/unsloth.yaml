@@ -1,0 +1,25 @@
+# Unsloth
+id: unsloth
+name: Unsloth
+description: 'Fast memory-efficient LoRA/QLoRA fine-tuning, GRPO/RL, Colab recipes, VRAM guides and export to GGUF/vLLM.'
+homepage: https://docs.unsloth.ai/
+license: Apache-2.0
+categories:
+- training
+- fine-tuning
+- qlora
+- grpo
+- colab
+strategy: git
+git:
+  repo: https://github.com/unslothai/unsloth
+  ref: main
+  docs_dirs:
+  - docs
+  root_files:
+  - README.md
+versions:
+  mode: branch
+url:
+  docs_base: https://docs.unsloth.ai/
+  style: plain

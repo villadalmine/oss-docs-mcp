@@ -47,3 +47,17 @@ questions:
 - {project: transformers, q: "load a model quantized to 4 bits with bitsandbytes", expect: [bitsandbytes, quantiz]}
 - {project: trl, q: "train a model with GRPO reward functions", expect: [grpo]}
 - {project: vllm, q: "enable sleep mode to free GPU memory", expect: [sleep]}
+- {project: google-colab-cli, q: "ephemeral one-shot colab run gpu script", expect: [run_command, readme, colab-operator]}
+- {project: colab-vscode, q: "connect vscode jupyter notebook to colab runtime", expect: [readme, colab-vscode]}
+- {project: colab-mcp, q: "configure colab-mcp server with uvx", expect: [readme, colab-mcp]}
+- {project: colabtools, q: "python libraries for google colaboratory", expect: [readme, colabtools]}
+- {project: datasets, q: "load streaming dataset with map and tokenization", expect: [stream, process, load]}
+- {project: accelerate, q: "configure FSDP sharding strategy in accelerate", expect: [fsdp, distributed]}
+- {project: unsloth, q: "fast QLoRA 4-bit fine-tuning and GRPO in colab", expect: [readme, unsloth]}
+- {project: axolotl, q: "configure LoRA fine-tuning yaml with sequence packing", expect: [lora, config, readme, pack]}
+- {project: deepspeed, q: "DeepSpeed ZeRO stage 3 memory optimization", expect: [zero, readme, offload]}
+- {project: lm-evaluation-harness, q: "run benchmark evaluation on huggingface model", expect: [interface, readme, task]}
+- {project: kuberay, q: "deploy RayCluster and RayJob on Kubernetes", expect: [rayjob, raycluster, readme, deploy]}
+- {project: volcano, q: "gang scheduling PodGroup minMember queue", expect: [podgroup, queue, architecture, gang, plugin]}
+- {project: argo-workflows, q: "define DAG workflow templates with artifacts", expect: [dag, artifact, workflow]}
+- {project: skypilot, q: "managed spot jobs recovery on kubernetes and clouds", expect: [spot, readme, kubernetes, job]}

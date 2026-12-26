@@ -1,0 +1,25 @@
+# KubeRay
+id: kuberay
+name: KubeRay
+description: 'Kubernetes operator for Ray: RayCluster, RayJob, RayService, autoscaling, Ray Data/Train on K8s and Kueue integration.'
+homepage: https://docs.ray.io/en/latest/cluster/kubernetes/
+license: Apache-2.0
+categories:
+- training
+- kubernetes
+- ray
+strategy: git
+git:
+  repo: https://github.com/kuberay-project/kuberay
+  ref: master
+  docs_dirs:
+  - docs
+  root_files:
+  - README.md
+versions:
+  mode: git_tags
+  keep: 1
+  include_current: true
+url:
+  docs_base: https://kuberay-project.github.io/kuberay/docs/
+  style: mkdocs

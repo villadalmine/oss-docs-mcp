@@ -1,0 +1,24 @@
+# Argo Workflows
+id: argo-workflows
+name: Argo Workflows
+description: 'CNCF Graduated container-native workflow engine for orchestrating ML data processing, training and evaluation DAG pipelines on Kubernetes.'
+homepage: https://argo-workflows.readthedocs.io/
+license: Apache-2.0
+categories:
+- training
+- pipelines
+- kubernetes
+- cncf
+strategy: git
+git:
+  repo: https://github.com/argoproj/argo-workflows
+  ref: main
+  docs_dirs:
+  - docs
+versions:
+  mode: git_tags
+  keep: 1
+  include_current: false
+url:
+  docs_base: https://argo-workflows.readthedocs.io/en/latest/
+  style: plain

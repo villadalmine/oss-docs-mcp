@@ -1,0 +1,23 @@
+# Google Colab Python Tools
+id: colabtools
+name: Google Colab Python Tools
+description: 'Core Python runtime libraries for Google Colaboratory (google.colab.drive, userdata secrets, auth, files, widgets).'
+homepage: https://github.com/googlecolab/colabtools
+license: Apache-2.0
+categories:
+- colab
+- python
+- training
+strategy: git
+git:
+  repo: https://github.com/googlecolab/colabtools
+  ref: main
+  docs_dirs:
+  - docs
+  root_files:
+  - README.md
+versions:
+  mode: branch
+url:
+  docs_base: https://github.com/googlecolab/colabtools/blob/main/
+  style: plain

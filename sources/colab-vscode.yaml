@@ -1,0 +1,24 @@
+# Google Colab VS Code Extension
+id: colab-vscode
+name: Google Colab VS Code
+description: 'Official Visual Studio Code extension for connecting local Jupyter notebooks directly to Google Colab CPU, GPU and TPU runtimes.'
+homepage: https://github.com/googlecolab/colab-vscode
+license: Apache-2.0
+categories:
+- colab
+- vscode
+- ide
+- training
+strategy: git
+git:
+  repo: https://github.com/googlecolab/colab-vscode
+  ref: main
+  docs_dirs:
+  - docs
+  root_files:
+  - README.md
+versions:
+  mode: branch
+url:
+  docs_base: https://github.com/googlecolab/colab-vscode/blob/main/docs/
+  style: plain
